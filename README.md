@@ -12,11 +12,13 @@ Calorie and protein tracker that runs as its own app on iPhone. No server, no lo
 
 Repo public tunjuk kod app je. Data makan dan berat kau tak pernah masuk GitHub.
 
-## Susun atur
+## Susun atur (v2.4)
 
-- Home: kad kalori besar (tekan ikon mata untuk sorok nombor), 4 butang bulat (Snap, Add food, Weight, Ideas), tile Calorie bank, Eating out, Streak dan Goal forecast, kad For you, dan makanan hari ni.
-- Butang Ask Nutrio AI kat atas buka chat skrin penuh.
-- Nav bawah: Home, Insights (carta minggu dan log terkini), Log (hari demi hari), Body, Settings.
+- Today: tajuk Today, bar makro (karbo, protein, lemak) dengan kcal dimakan / target, kad makan besar dengan ikon lukis, kad Upcoming untuk makan seterusnya, nota dari Nutrio, 2 idea makan (tekan + untuk terus log), dan tile Streak, Calorie bank, Goal, Eating out.
+- Tekan kad makan untuk buka detail: bahan, kcal, suis Show macros, butang Add to dan hati (simpan ke My Foods).
+- Bar "I ate…" kat bawah buka chat. Butang ⇅ tukar antara Today dan Week. Butang + untuk Snap, Add food, Weight, Food ideas, Eating out.
+- Week: penyata gaya resit (minggu, bulan atau tahun), nota minggu dan kad berat.
+- Menu (…) atas kanan: Week, Day by day, My Foods, Body, Settings, sorok kalori.
 - Nama kau untuk avatar: Body > Your profile.
 
 ## Kunci app (PIN + Face ID)
@@ -29,18 +31,18 @@ Repo public tunjuk kod app je. Data makan dan berat kau tak pernah masuk GitHub.
 
 ## Guna chat
 
-Tekan Ask Nutrio AI. App dalam English, tapi kau boleh taip dalam BM atau English:
+Tekan bar "I ate…" kat bawah. App dalam English, tapi kau boleh taip dalam BM atau English:
 
 - `nasi lemak telur + teh o ais` atau `2 roti canai, kopi o` untuk log makan (tekan Log it pada kad)
 - `berat 74.6` untuk berat badan
-- `minum air 2 gelas` atau `+1 air`
+- `this week` untuk ringkasan minggu
 - `baki`, `cadang makan`, `mamak`, `bank`, `streak`, `undo`, `tolong`
 
 Makanan yang app tak kenal: dia tanya nak simpan sebagai makanan baru atau key in sendiri. Boleh juga taip nombor terus, contoh `burger 650kcal 30p`.
 
 ## Snap gambar makanan (pilihan, percuma)
 
-Butang kamera dalam chat guna Gemini dari Google, dengan key kau sendiri.
+Butang + > Snap (atau kamera dalam chat) guna Gemini dari Google, dengan key kau sendiri.
 
 1. Buka https://aistudio.google.com/apikey dan sign in dengan akaun Google.
 2. Tekan Create API key. Copy key tu.
@@ -49,11 +51,10 @@ Butang kamera dalam chat guna Gemini dari Google, dengan key kau sendiri.
 Key duduk dalam telefon ni je. Dia tak masuk GitHub, tak masuk kod dan tak masuk backup.
 Tier percuma ada had sehari. Google boleh guna apa yang kau hantar untuk tambah baik produk dia, jadi hantar gambar makanan je.
 
-## Bank kalori, mod mamak, air
+## Bank kalori dan mod mamak
 
 - Bank kalori: hari yang kau makan bawah target simpan sampai 300 kcal (boleh tukar 200 hingga 500) ke bank minggu tu, maksimum 1,000. Hari lebih makan guna bank. Reset setiap Isnin.
 - Mod mamak: pilih jenis kedai (mamak, nasi campur, kopitiam, gerai pagi). App susun menu ikut baki kcal dan protein kau. Tekan untuk log.
-- Air: tekan + untuk setiap gelas. Target 8 gelas (boleh tukar). Ada streak air sendiri.
 
 ## Letak kat home screen iPhone
 
@@ -65,10 +66,12 @@ Tier percuma ada had sehari. Google boleh guna apa yang kau hantar untuk tambah 
 
 1. Dalam Nutrio lama (dalam Claude), pergi Settings > Export backup. Simpan fail ke Files.
 2. Buka Nutrio baru DARI HOME SCREEN (bukan Safari, sebab iPhone asingkan data dua tempat tu).
-3. Tekan "Import my old Nutrio backup" (atau Settings > Import backup) dan pilih fail tadi.
+3. Pergi Settings > Import backup dan pilih fail tadi.
 
 Buat Export backup sekali-sekala dalam app baru juga. Kalau padam app dari home screen, data dalam tu hilang sekali.
 
 ## Update app nanti
 
-Upload fail baru ke repo yang sama (replace). Tukar nombor CACHE dalam sw.js (sekarang nutrio-v2.3.3) supaya iPhone ambil versi baru.
+Upload fail baru ke repo yang sama (replace). Tukar nombor CACHE dalam sw.js (sekarang nutrio-v2.4.0) supaya iPhone ambil versi baru. Tutup app habis (swipe keluar) dan buka semula.
+
+Ikon home screen cuma bertukar lepas kau buang dan tambah semula app, dan itu padam data dalam app. Export backup dulu, kemudian Import semula.

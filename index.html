@@ -5,70 +5,54 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nutrio</title>
 <meta name="description" content="Nutrio, a personal calorie and macro tracker.">
-<meta name="theme-color" content="#4a5af6">
+<meta name="theme-color" content="#f3f7f4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nutrio">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png?v=2.2.0">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2.2.0">
-<link rel="stylesheet" href="styles.css?v=2.3.3">
+<link rel="apple-touch-icon" href="icon-180.png?v=2.4.0">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2.4.0">
+<link rel="stylesheet" href="styles.css?v=2.4.0">
 </head>
 <body>
 <main class="wrap">
 
-<!-- CHAT (full screen, opened from Ask Nutrio AI) -->
+<!-- CHAT (full screen, opened from the I ate bar) -->
 <section id="v-chat" class="view hidden">
   <div class="ctop">
     <button class="icb glassb" id="c-back" aria-label="Back to home"></button>
-    <div class="row" style="flex:1;gap:10px"><span class="av big" data-i="spark"></span><div><div class="eyebrow">Your calorie buddy</div><h1>Nutrio AI</h1></div></div>
+    <div class="tt"><h1>Nutrio</h1><div class="tsub">Type what you ate</div></div>
     <button class="icb glassb" id="c-set" aria-label="Settings"></button>
   </div>
   <button class="csum" id="c-sum" aria-label="Open home"></button>
   <div class="msgs" id="msgs" aria-live="polite"></div>
 </section>
 
-<!-- HOME -->
+<!-- TODAY -->
 <section id="v-home" class="view">
-  <div class="hdr">
-    <div class="hbar">
-      <button class="avt" id="h-av" aria-label="Your profile"></button>
-      <button class="askai" id="ask-ai"><span data-i="spark"></span>Ask Nutrio AI</button>
-      <button class="bell" id="h-bell" aria-label="Updates"><span data-i="bell"></span><i class="dot hidden" id="h-dot"></i></button>
-    </div>
-    <div class="hgreet"><b id="h-hi"></b><span id="h-date"></span></div>
+  <div class="thead">
+    <button class="avt" id="h-av" aria-label="Body and weight"></button>
+    <div class="tt"><h1>Today</h1><div class="tsub" id="h-sub"></div></div>
+    <button class="icb more" id="h-menu" aria-label="Menu"><span data-i="dots"></span><i class="dot hidden" id="h-dot"></i></button>
   </div>
-  <div class="hcard" id="hero">
-    <div class="hc-top"><button class="hc-chip hidden" id="h-type" aria-hidden="true" tabindex="-1"></button><button class="eye" id="h-eye" aria-label="Hide calories"></button></div>
-    <div class="hc-l" id="h-l">Calories left</div>
-    <div class="hc-n"><b class="num" id="h-n">–</b><span id="h-u">kcal</span></div>
-    <div class="hc-s" id="h-sub"></div>
-    <div class="hc-bar"><i id="h-bar"></i></div>
-    <div class="hacts" id="hacts">
-      <button data-ha="snap"><span class="hb" data-i="photo"></span>Snap</button>
-      <button data-ha="add"><span class="hb" data-i="plus"></span>Add food</button>
-      <button data-ha="weight"><span class="hb" data-i="scale"></span>Weight</button>
-      <button data-ha="ideas"><span class="hb" data-i="spark"></span>Ideas</button>
-    </div>
-  </div>
+  <button class="mbar" id="h-mbar" aria-label="Today's macros"><span class="seg3" id="h-seg"></span><span class="mlab"><span id="h-eaten"></span><span id="h-goal"></span></span></button>
   <div id="nudge"></div>
   <div id="wsum"></div>
-  <div class="tgrid" id="tiles"></div>
+  <div class="mgrid" id="h-meals"></div>
+  <div class="mrow"><button class="upc" id="h-upc"></button><div class="cnote mint" id="h-note"></div></div>
   <div id="nx-wrap">
-    <div class="sech"><h2>For you <small id="nx-sub"></small></h2><button class="pager" id="nx-more" aria-label="More ideas"></button></div>
-    <div class="nxh" id="nx-h"></div>
-    <div class="car" id="nx"></div>
+    <div class="sech"><span id="nx-t">Ideas</span><button class="lnkb" id="nx-more" aria-label="Show other ideas"></button></div>
+    <div class="ideas" id="nx"></div>
   </div>
-  <div class="sech"><h2>Today's meals <small id="hm-tot"></small></h2><button class="lnkb" id="hm-all">See all</button></div>
-  <div class="rlist" id="hm-log"></div>
+  <div class="mtiles" id="tiles"></div>
 </section>
 
 <!-- LOG (day view) -->
 <section id="v-today" class="view hidden">
   <div class="top">
-    <div><div class="eyebrow" id="t-date"></div><h1 id="t-title">Today</h1></div>
+    <div class="row"><button class="icb bk" data-back aria-label="Back"></button><div><div class="eyebrow" id="t-date"></div><h1 id="t-title">Today</h1></div></div>
     <div class="row" style="gap:8px"><button class="icb" id="go-foods" aria-label="My Foods and history"></button><button class="icb pri" id="t-add" aria-label="Add food"></button></div>
   </div>
   <div class="strip" id="strip" aria-label="Pick a day"></div>
@@ -86,7 +70,7 @@
 
 <!-- FOODS -->
 <section id="v-foods" class="view hidden">
-  <div class="top"><div><div class="eyebrow" id="f-sub">Saved for quick logging</div><h1 id="f-h">My Foods</h1></div>
+  <div class="top"><div class="row"><button class="icb bk" data-back aria-label="Back"></button><div><div class="eyebrow" id="f-sub">Saved for quick logging</div><h1 id="f-h">My Foods</h1></div></div>
     <button class="icb" id="f-new" aria-label="New food"></button></div>
   <div class="seg" id="f-mode" style="margin:0 0 14px"><button data-fm="foods" class="on">My Foods</button><button data-fm="hist">History</button></div>
   <div id="fv-foods">
@@ -101,28 +85,39 @@
   </div>
 </section>
 
-<!-- INSIGHTS -->
+<!-- WEEK -->
 <section id="v-stats" class="view hidden">
-  <div class="top"><h1 class="serif">Insights</h1><button class="btn out sm" id="st-badges">Badges</button></div>
-  <div class="wsel"><button class="pill" id="wk-t">This week</button><span class="rng num" id="wk-r"></span><span class="row" style="gap:6px;margin-left:auto"><button class="icb sm" id="wk-prev" aria-label="Previous week"></button><button class="icb sm" id="wk-next" aria-label="Next week"></button></span></div>
-  <div class="ig" id="ins"></div>
-  <div class="sech"><h2>Recent logs</h2><button class="lnkb" id="rl-all">See all</button></div>
-  <div class="rlist" id="rlog"></div>
+  <div class="thead">
+    <button class="icb bk" data-back aria-label="Back"></button>
+    <div class="tt"><h1 id="wk-h">Week</h1><div class="tsub" id="wk-r"></div></div>
+    <button class="icb more" id="wk-menu" aria-label="Menu"><span data-i="dots"></span></button>
+  </div>
+  <div class="pchips" id="wk-mode"><button data-pm="day">Day</button><button data-pm="week" class="on">Week</button><button data-pm="month">Month</button><button data-pm="year">Year</button></div>
+  <div class="rcpt" id="rcpt"></div>
+  <div class="wrow"><div class="cnote lav" id="wk-note"></div><button class="wcard" id="wk-w" aria-label="Weight"></button></div>
   <h2>Streaks</h2>
   <button class="fire" id="st-fire"></button>
-  <h2>Day by day</h2>
-  <div class="card" id="wk-card">
-    <div class="bars" id="wk-bars"></div>
-    <div class="legend"><span><i style="background:var(--acc)"></i>On target</span><span><i style="background:var(--fat)"></i>Over</span><span><i style="background:var(--pro)"></i>Under</span></div>
-  </div>
-  <div class="tiles" id="wk-stats"></div>
   <h2 id="bd-h">Badges <small id="bd-c"></small></h2>
   <div class="badges" id="badges"></div>
 </section>
 
+<!-- MEAL DETAIL -->
+<section id="v-meal" class="view hidden">
+  <div class="thead">
+    <button class="icb bk" data-back aria-label="Back"></button>
+    <div class="tt"><h1 id="md-h">Meal</h1></div>
+    <button class="icb more" id="md-menu" aria-label="More"><span data-i="dots"></span></button>
+  </div>
+  <div class="mdtop"><div class="plate" id="md-art"></div><div class="ings" id="md-ings"></div></div>
+  <div class="mdname"><div class="tx"><h2 id="md-n"></h2><div class="mdsub" id="md-s"></div></div><span class="kpill num" id="md-k"></span></div>
+  <label class="mtog"><span><b>Show macros</b><small id="md-per">Per serving</small></span><input type="checkbox" class="sw" id="md-mac"></label>
+  <div class="mac3 hidden" id="md-macs"></div>
+  <div class="mdlist" id="md-list"></div>
+</section>
+
 <!-- BODY -->
 <section id="v-body" class="view hidden">
-  <div class="top"><div><div class="eyebrow">Weight, goal and targets</div><h1>Body</h1></div></div>
+  <div class="top"><div class="row"><button class="icb bk" data-back aria-label="Back"></button><div><div class="eyebrow">Weight, goal and targets</div><h1>Body</h1></div></div></div>
   <div class="card">
     <div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="eyebrow" style="text-transform:none">7-day average</div><div class="bigw num" id="cw-v">–</div></div><span class="tag" id="cw-ch"></span></div>
     <div class="f" style="margin-top:14px"><label for="w-date">Weigh-in for</label><input id="w-date" type="date"></div>
@@ -163,14 +158,14 @@
 
 <!-- SETTINGS -->
 <section id="v-set" class="view hidden">
-  <div class="top"><div class="row"><button class="icb hidden" id="set-back" aria-label="Back"></button><div><div class="eyebrow">Targets, snap and backup</div><h1>Settings</h1></div></div></div>
+  <div class="top"><div class="row"><button class="icb bk" data-back aria-label="Back"></button><div><div class="eyebrow">Targets, snap and backup</div><h1>Settings</h1></div></div></div>
   <div id="install"></div>
   <div id="s-onewrap"><h2>Daily target</h2><div class="card"><div class="grid4" id="s-one" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div><p class="note" id="s-one-c"></p></div></div>
   <div id="s-splitwrap"><h2>Rest day target</h2><div class="card"><div class="grid4" id="s-rest" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div><p class="note" id="s-rest-c"></p></div>
     <h2>Workout day target</h2><div class="card"><div class="grid4" id="s-work" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div><p class="note" id="s-work-c"></p></div></div>
   <label class="toggle hidden"><span>Different targets for rest and workout days</span><input type="checkbox" id="s-split"></label>
   <button class="btn pri" id="s-save" style="width:100%;margin-top:12px">Save targets</button>
-  <p class="note">Carbs fill whatever calories are left after protein and fat. Want targets worked out for you? Fill in your profile on the Body tab.</p>
+  <p class="note">Carbs fill whatever calories are left after protein and fat. Want targets worked out for you? Fill in your profile on the Body page (menu at the top of Today).</p>
   <h2>Photo snap</h2>
   <div class="card">
     <div class="f"><label for="g-key">Gemini key (free)</label><input id="g-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your key here"></div>
@@ -207,24 +202,23 @@
 
 <div class="composer hidden" id="composer">
   <div class="qchips" id="qchips"></div>
-  <form class="cin" id="c-form" autocomplete="off"><button type="button" class="cam" id="c-cam" aria-label="Snap a food photo"></button><input id="c-in" type="text" placeholder="Type what you ate…" enterkeyhint="send" aria-label="Message to Nutrio"><button type="submit" class="send" id="c-send" aria-label="Send"></button></form>
+  <form class="cin" id="c-form" autocomplete="off"><button type="button" class="cam" id="c-cam" aria-label="Snap a food photo"></button><input id="c-in" type="text" placeholder="I ate…" enterkeyhint="send" aria-label="Message to Nutrio"><button type="submit" class="send" id="c-send" aria-label="Send"></button></form>
 </div>
-<nav class="tabs" id="tabs" aria-label="Sections">
-  <button data-v="home" class="on"><span data-i="home"></span>Home</button>
-  <button data-v="stats"><span data-i="chart"></span>Insights</button>
-  <button data-v="today"><span data-i="list"></span>Log</button>
-  <button data-v="body"><span data-i="scale"></span>Body</button>
-  <button data-v="set"><span data-i="gear"></span>Settings</button>
-</nav>
+<div class="bbar hidden" id="bbar">
+  <button class="iate" id="bb-in"><span data-i="search"></span><span id="bb-ph">I ate…</span></button>
+  <button class="bbi" id="bb-sw" aria-label="Week"></button>
+  <button class="bbp" id="bb-plus" aria-label="Add"><span data-i="plus"></span></button>
+</div>
+<div class="mdbar hidden" id="mdbar"><button class="bigbtn" id="md-add"><span id="md-al">Add</span><small class="num" id="md-ak"></small></button><button class="heart" id="md-fav" aria-label="Save to My Foods"></button></div>
 <div class="toast" id="toast" role="status"><span id="toast-t"></span><button id="toast-b" class="hidden"></button></div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheet-in"></div></div>
 <input type="file" id="snapf" accept="image/*" class="hidden">
 <input type="file" id="impf" accept="application/json,.json,text/plain" class="hidden">
-<script src="app.js?v=2.3.3"></script>
+<script src="app.js?v=2.4.0"></script>
 <div class="lock hidden" id="lock" aria-hidden="true">
   <div class="lk-in">
-    <img class="lk-logo" src="icon-180.png" alt="">
+    <img class="lk-logo" src="icon-180.png?v=2.4.0" alt="">
     <div id="lk-main">
       <h2 class="lk-t">Enter your PIN</h2>
       <p class="lk-m" id="lk-msg" role="status"></p>

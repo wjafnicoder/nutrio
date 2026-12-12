@@ -1,7 +1,7 @@
 /* Nutrio PWA. Plain JS, no build step, data kept on this device. */
 'use strict';
 (() => {
-const VERSION = '2.3.3';
+const VERSION = '2.4.0';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n0 = v => Math.round(+v || 0), n1 = v => Math.round((+v || 0) * 10) / 10;
@@ -55,6 +55,9 @@ const ICON = {
   bank: sv('<path d="M4 10l8-5 8 5M5.5 10v8M10 10v8M14 10v8M18.5 10v8M3.5 20h17"/>'),
   send: sv('<path d="M5 12h13M13 6l6 6-6 6"/>', 'stroke-width="2.6"'),
   chat: sv('<path d="M4 7a3 3 0 013-3h10a3 3 0 013 3v7a3 3 0 01-3 3h-7l-4.5 3.5V17A3 3 0 014 14z"/>'),
+  dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18.5" cy="12" r="2"/></svg>',
+  heart: sv('<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0112 7a4.3 4.3 0 017.5 2.8C19.5 15.4 12 20 12 20z"/>'),
+  heartf: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0112 7a4.3 4.3 0 017.5 2.8C19.5 15.4 12 20 12 20z"/></svg>',
   medal: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.1 6.6.6-5 4.4 1.5 6.5L12 16.2 6.3 19.6l1.5-6.5-5-4.4 6.6-.6z"/></svg>',
 };
 for (const el of $$('[data-i]')) el.innerHTML = ICON[el.dataset.i];
@@ -263,44 +266,125 @@ const EMO = [[/nasi lemak|nasi|rice|biryani|briyani|lemang|ketupat/, '🍛'], [/
   [/kuih|cake|kek|donut|biskut|biscuit|cookie|chocolate|coklat|ais krim|ice cream|dessert|cendol|abc/, '🍰'], [/salad|sayur|vegetable|ulam/, '🥗'], [/oat|cereal|granola/, '🥣'], [/pizza/, '🍕'], [/kentang|fries|potato|chips|kerepek/, '🍟'], [/tauhu|tofu|tempe/, '🧆']];
 const MEAL_EMO = { breakfast: '🍳', lunch: '🍛', dinner: '🍽️', snack: '🍪' };
 const emo = e => { const n = ' ' + String(e.name || '').toLowerCase() + ' '; for (const [r, x] of EMO) if (r.test(n)) return x; return MEAL_EMO[mealOf(e)] || '🍽️'; };
+/* ---------- drawn food art (own flat drawings, 64x64) ---------- */
+const bowlA = (c, d, f) => `<path d="M7 31h50c0 12.5-11 21-25 21S7 43.5 7 31z" fill="${c}"/><path d="M25 51.5h14l-1.5 4.5h-11z" fill="${d}"/><ellipse cx="32" cy="31" rx="25" ry="6.5" fill="${d}"/><ellipse cx="32" cy="31" rx="22.5" ry="5" fill="${f}"/>`;
+const plateA = '<ellipse cx="32" cy="40" rx="28" ry="12" fill="#dfe7e1"/><ellipse cx="32" cy="38.5" rx="28" ry="11.5" fill="#f7f5ef"/><ellipse cx="32" cy="38.5" rx="20" ry="7.5" fill="#efece4"/>';
+const ART = {
+  oats: bowlA('#dc6a3e', '#b9532d', '#f1e1bf') + '<circle cx="25" cy="27.5" r="3.8" fill="#3f5fc6"/><circle cx="33" cy="26" r="4.4" fill="#e24a3a"/><circle cx="39.5" cy="28.5" r="3.6" fill="#3f5fc6"/><circle cx="19.5" cy="30.5" r="1.6" fill="#e3c286"/><circle cx="45" cy="31.5" r="1.6" fill="#e3c286"/><path d="M33 21.8c1.6-2.6 4.4-3.2 6.4-2.2" stroke="#5aa245" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  salad: bowlA('#5b8fd8', '#4173bd', '#6fb24f') + '<circle cx="22" cy="27" r="5" fill="#7cc35a"/><circle cx="31" cy="24.5" r="5.5" fill="#5fa743"/><circle cx="41" cy="27" r="5" fill="#86c962"/><circle cx="27" cy="27.5" r="3.6" fill="#e24a3a"/><rect x="35" y="22.5" width="7" height="3.2" rx="1.2" fill="#f2c14b" transform="rotate(-12 38 24)"/><rect x="31" y="27" width="7" height="3" rx="1.2" fill="#f2c14b" transform="rotate(10 34 28)"/>',
+  noodle: bowlA('#dc6a3e', '#b9532d', '#efc45a') + '<path d="M16 30c3-3 5 3 8 0s5 3 8 0 5 3 8 0 5 3 8 0" stroke="#d9a63a" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="23" cy="27.5" r="2" fill="#6fb24f"/><circle cx="39" cy="28" r="2" fill="#6fb24f"/><ellipse cx="31" cy="27" rx="4.2" ry="2.5" fill="#fbf7ec"/><circle cx="31" cy="27" r="1.7" fill="#f2b632"/><path d="M41 33L55 9M45 33L58 12" stroke="#a5683a" stroke-width="2.6" stroke-linecap="round"/>',
+  rice: plateA + '<path d="M14 38c0-8.5 6.5-13.5 13.5-13.5S41 29 41 37.5z" fill="#fffdf8"/><path d="M17 36.5c3-1.4 7 .6 10-.6s7 .6 10-.4" stroke="#ebe3d3" stroke-width="1.4" fill="none"/><path d="M36 42c2-3 8-3 10 0-2 2-8 2-10 0z" fill="#d9452f"/><ellipse cx="46" cy="35" rx="6" ry="4" fill="#fff"/><circle cx="46" cy="35" r="2.4" fill="#f2b632"/><circle cx="21" cy="43" r="3" fill="#8cc66a"/><circle cx="27.5" cy="44.5" r="3" fill="#8cc66a"/><circle cx="21" cy="43" r="1.4" fill="#dff0cf"/><circle cx="27.5" cy="44.5" r="1.4" fill="#dff0cf"/>',
+  roti: plateA + '<ellipse cx="27" cy="37" rx="15" ry="7" fill="#e3a54f"/><ellipse cx="27" cy="36.5" rx="12" ry="5.2" fill="#efc17a"/><path d="M20 36c3-2 8-2 12 0M23 38.5c2-1 5-1 7 0" stroke="#d48f3a" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M39 39c0 3.5 3 5.5 7 5.5s7-2 7-5.5z" fill="#dcdcd4"/><ellipse cx="46" cy="39" rx="7" ry="3" fill="#ecece5"/><ellipse cx="46" cy="39" rx="5.6" ry="2.2" fill="#f2b84a"/>',
+  bread: '<path d="M14 23c0-7 8.5-11 18-11s18 4 18 11c0 3.2-1.8 4.6-3.2 5.6V51a2 2 0 0 1-2 2H19.2a2 2 0 0 1-2-2V28.6C15.8 27.6 14 26.2 14 23z" fill="#cf8b45"/><path d="M19 24c0-5 6-8 13-8s13 3 13 8c0 2.4-1.4 3.4-2.6 4.2V49H21.6V28.2C20.4 27.4 19 26.4 19 24z" fill="#f3d79f"/>',
+  egg: '<path d="M14 34c-2-9 6-17 15-15 5-5 15-3 18 4 7 2 9 11 4 16-3 6-12 8-19 6-7 3-16 0-18-6z" fill="#fffdf8" stroke="#e8e1d1" stroke-width="1.2"/><circle cx="32" cy="32" r="7.5" fill="#f4b331"/><circle cx="29.5" cy="29.5" r="2.2" fill="#f9d77e"/>',
+  chicken: '<path d="M40 31.5l9-6" stroke="#f6efe2" stroke-width="4.4" stroke-linecap="round"/><circle cx="50.5" cy="22.5" r="3.6" fill="#f6efe2"/><circle cx="53.8" cy="27.4" r="3.6" fill="#f6efe2"/><path d="M41 32c-3-9-16-12-24-6s-6 19 3 22c7 2.4 13-1.6 15-6 1-2 3.4-3.4 6-4z" fill="#c97436"/><path d="M17 33c2-5 8-7 13-5" stroke="#e3a160" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+  fish: plateA + '<path d="M13 37c6-8 19-9 27-2l9-6v16l-9-6c-8 7-21 6-27-2z" fill="#f08a4b"/><path d="M22 32.5c3 3 3 7.5 0 10.5" stroke="#d96f33" stroke-width="1.6" fill="none"/><circle cx="17.5" cy="36" r="1.6" fill="#2b2b2b"/>',
+  burger: '<path d="M12 30c0-10 9-16 20-16s20 6 20 16z" fill="#e3a24c"/><ellipse cx="25" cy="21" rx="1.6" ry="1" fill="#fff4dc"/><ellipse cx="33" cy="19" rx="1.6" ry="1" fill="#fff4dc"/><ellipse cx="40" cy="23" rx="1.6" ry="1" fill="#fff4dc"/><path d="M10 31.5c3-2 5 2 8 0s5 2 8 0 5 2 8 0 5 2 8 0 5 2 8 0v3H10z" fill="#6fb24f"/><path d="M12 34.5h40l-7 5-6-5z" fill="#f2c14b"/><rect x="11" y="35.5" width="42" height="7" rx="3.5" fill="#7a4a2c"/><path d="M12 44h40v2c0 4-3 6-7 6H19c-4 0-7-2-7-6z" fill="#d89443"/>',
+  prawn: plateA + '<path d="M19 40c-2-9 6-16 14-14 6 1.5 9 7 7 12" stroke="#ee7a4c" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M25.5 29.5l2 4M31.5 27.5l.5 4.5M37 30l-2 3.6" stroke="#f7b08f" stroke-width="1.6" stroke-linecap="round"/><path d="M40 37l6 3-5 2.4z" fill="#ee7a4c"/>',
+  cup: '<path d="M43 28h4a6 6 0 0 1 0 12h-4" stroke="#4a7cc6" stroke-width="3.4" fill="none"/><path d="M13 24h31v17a11 11 0 0 1-11 11h-9A11 11 0 0 1 13 41z" fill="#5b8fd8"/><ellipse cx="28.5" cy="24" rx="15.5" ry="4" fill="#4173bd"/><ellipse cx="28.5" cy="24" rx="13" ry="2.8" fill="#9a6235"/><path d="M23 18c-2-3 2-5 0-8M31 18c-2-3 2-5 0-8" stroke="#bfcac3" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  drink: '<path d="M38 8l-4 16" stroke="#e24a3a" stroke-width="2.6" stroke-linecap="round"/><path d="M17 18h30l-3.4 32a3 3 0 0 1-3 2.6H23.4a3 3 0 0 1-3-2.6z" fill="#dcecf2"/><path d="M18.6 28h26.8l-2.3 22a2 2 0 0 1-2 1.8H22.9a2 2 0 0 1-2-1.8z" fill="#f2a440"/><rect x="25" y="31" width="5" height="5" rx="1" fill="#fff" opacity=".6"/><rect x="33" y="37" width="5" height="5" rx="1" fill="#fff" opacity=".6"/>',
+  milk: '<path d="M18 14h28l-3 37a3 3 0 0 1-3 2.6H24a3 3 0 0 1-3-2.6z" fill="#dcecf2"/><path d="M19.3 26h25.4l-2 24.6a2 2 0 0 1-2 1.8H23.3a2 2 0 0 1-2-1.8z" fill="#fbfbf7"/><path d="M19.3 26c4 2 8-2 12.7 0s8.7 2 12.7 0" stroke="#e1e8e4" stroke-width="1.4" fill="none"/>',
+  banana: '<path d="M12 22c2 18 20 28 38 20 2-1 2-3 0-3-16 3-28-5-32-19-1-2-6-2-6 2z" fill="#f4c43f"/><path d="M14 24c4 12 15 18 30 17" stroke="#e0a92a" stroke-width="1.6" fill="none"/><path d="M12 22l-1-4 4-1 2 4z" fill="#7a5a2c"/>',
+  fruit: '<path d="M32 22c-6-4-17-2-18 10 0 12 8 21 13 21 3 0 3-1 5-1s2 1 5 1c5 0 13-9 13-21-1-12-12-14-18-10z" fill="#e24a3a"/><path d="M32 22c0-4 1-7 3-9" stroke="#7a5a2c" stroke-width="2.4" stroke-linecap="round"/><path d="M34 15c3-5 9-5 11-3-2 4-7 6-11 3z" fill="#6fb24f"/><ellipse cx="22" cy="31" rx="2.4" ry="4" fill="#f07a68"/>',
+  cake: '<path d="M10 36l40-15 4 4v21a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2z" fill="#f6e5cf"/><path d="M10 36l40-15 4 4-44 13z" fill="#f29aa6"/><rect x="10" y="41" width="44" height="3.4" fill="#f29aa6"/><circle cx="47" cy="18" r="3.4" fill="#e24a3a"/>',
+  cookie: '<circle cx="32" cy="33" r="20" fill="#d9a05b"/><circle cx="32" cy="33" r="17" fill="#e6b571"/><circle cx="24" cy="27" r="2.6" fill="#6b3f22"/><circle cx="36" cy="25" r="2.2" fill="#6b3f22"/><circle cx="40" cy="36" r="2.8" fill="#6b3f22"/><circle cx="27" cy="39" r="2.4" fill="#6b3f22"/><circle cx="32" cy="32" r="1.8" fill="#6b3f22"/>',
+  pizza: '<path d="M32 54L10 18c14-8 30-8 44 0z" fill="#f2c14b"/><path d="M10 18c14-8 30-8 44 0l-3 5c-12-6-26-6-38 0z" fill="#d89443"/><circle cx="28" cy="27" r="3.4" fill="#d9452f"/><circle cx="38" cy="30" r="3" fill="#d9452f"/><circle cx="32" cy="40" r="2.8" fill="#d9452f"/><circle cx="24" cy="33" r="1.6" fill="#6fb24f"/>',
+  fries: '<path d="M20 14v20M26 10v24M32 12v22M38 9v25M44 14v20" stroke="#f2c14b" stroke-width="4.2" stroke-linecap="round"/><path d="M15 26h34l-4 26H19z" fill="#e24a3a"/><path d="M24 34c3 3 13 3 16 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+  soup: bowlA('#f0a646', '#d2862b', '#e9a453') + '<circle cx="24" cy="29.5" r="2.4" fill="#6fb24f"/><circle cx="33" cy="28.5" r="2.8" fill="#f6efe2"/><circle cx="40" cy="30" r="2.2" fill="#e24a3a"/><path d="M24 22c-2-3 2-5 0-8M32 21c-2-3 2-5 0-8M40 22c-2-3 2-5 0-8" stroke="#bfcac3" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  tofu: plateA + '<path d="M17 30l9-3 9 3v9l-9 3-9-3z" fill="#f3e3b3"/><path d="M17 30l9 3 9-3M26 33v9" stroke="#e1cd92" stroke-width="1.4" fill="none"/><path d="M33 35l8-2.6 8 2.6v8l-8 2.6-8-2.6z" fill="#efd89c"/><path d="M33 35l8 2.6 8-2.6M41 37.6v8" stroke="#dcc283" stroke-width="1.4" fill="none"/>',
+  greens: '<path d="M28 33h8l-1.4 19h-5.2z" fill="#9ccf7c"/><circle cx="22" cy="25" r="8" fill="#5fa743"/><circle cx="42" cy="25" r="8" fill="#5fa743"/><circle cx="32" cy="19" r="9" fill="#6fb24f"/><circle cx="32" cy="28" r="9" fill="#7cc35a"/>',
+  carrot: '<path d="M18 50c-2-2-1-5 2-9l16-19 6 6-19 16c-4 3-7 4-5 6z" fill="#f08a3a"/><path d="M25 38l4 3M30 32l4 3" stroke="#d8702a" stroke-width="1.6" stroke-linecap="round"/><path d="M38 24c0-6 2-12 6-14-1 5 0 8 2 10 3-2 7-2 10 0-3 2-6 4-10 4 3 2 4 5 3 8-4-2-7-4-11-8z" fill="#6fb24f"/>',
+  avocado: '<path d="M32 10c-8 0-12 10-14 20-3 13 4 23 14 23s17-10 14-23C44 20 40 10 32 10z" fill="#4c8a34"/><path d="M32 14c-6 0-9 8-11 17-2 10 3 18 11 18s13-8 11-18c-2-9-5-17-11-17z" fill="#c8e08a"/><circle cx="32" cy="36" r="7" fill="#9b6a3d"/>',
+  lemon: '<circle cx="32" cy="32" r="20" fill="#f4c43f"/><circle cx="32" cy="32" r="16" fill="#fbe08a"/><path d="M32 16v32M16 32h32M21 21l22 22M43 21L21 43" stroke="#f4c43f" stroke-width="1.6"/><circle cx="32" cy="32" r="3" fill="#f4c43f"/>',
+  night: '<rect x="12" y="10" width="40" height="44" rx="3" fill="#f6efe2"/><rect x="16" y="14" width="32" height="36" rx="1.5" fill="#2f3f7a"/><path d="M32 14v36M16 32h32" stroke="#f6efe2" stroke-width="2.4"/><path d="M26 19a5.5 5.5 0 1 0 3 9.6 4.4 4.4 0 1 1-3-9.6z" fill="#f4c43f"/><circle cx="40" cy="20" r="1.1" fill="#fff"/><circle cx="38" cy="41" r="1.1" fill="#fff"/><circle cx="22" cy="42" r="1.1" fill="#fff"/>',
+};
+const ARTMAP = [[/oat|cereal|granola|bubur|porridge|muesli/, 'oats'], [/salad|sayur|vegetable|ulam|kangkung|broccoli|brokoli/, 'salad'], [/nasi|rice|biryani|briyani|lemang|ketupat|lontong/, 'rice'],
+  [/roti canai|canai|chapati|capati|naan|thosai|tosai|dosa|prata|murtabak|roti telur|roti tisu|pancake|lempeng/, 'roti'], [/mee|mi |noodle|laksa|kuey|koay|bihun|meehoon|maggi|ramen|pasta|spaghetti|kolo|pho|udon/, 'noodle'],
+  [/sup |soup|tom yam|tomyam|curry|kari|gulai|stew/, 'soup'], [/burger|sandwich|wrap|kebab|hotdog|hot dog/, 'burger'], [/pizza/, 'pizza'], [/kentang|fries|potato|chips|kerepek/, 'fries'],
+  [/roti|bread|toast|bun |buns|kaya|croissant|bagel/, 'bread'], [/ayam|chicken|satay|sate|daging|beef|steak|kambing|lamb|meat|wings|nugget/, 'chicken'], [/telur|egg/, 'egg'],
+  [/ikan|fish|tuna|salmon|sardin|kembung|keli|siakap|cod /, 'fish'], [/udang|prawn|shrimp|sotong|squid|seafood|ketam|crab/, 'prawn'], [/tauhu|tofu|tempe/, 'tofu'],
+  [/kopi|coffee|latte|espresso|teh|tea|milo|nescafe|cappuccino|americano|mocha/, 'cup'], [/milk|susu|yogurt|yoghurt|whey|protein shake|shake/, 'milk'],
+  [/air|water|jus|juice|sirap|soda|cola|drink|tebu|kelapa|bandung|smoothie|100plus|sky juice/, 'drink'], [/pisang|banana/, 'banana'],
+  [/apple|epal|buah|fruit|tembikai|watermelon|betik|papaya|orange|oren|mango|mangga|durian|grape|anggur|berry|berries|pear|kiwi/, 'fruit'],
+  [/cake|kek|cendol|abc|ais krim|ice cream|dessert|puding|pudding/, 'cake'], [/kuih|donut|doughnut|biskut|biscuit|cookie|chocolate|coklat|snack|muffin|cracker/, 'cookie']];
+const MEAL_ART = { breakfast: 'egg', lunch: 'rice', dinner: 'soup', snack: 'cookie' };
+const artKey = e => { const n = ' ' + String(e && e.name || '').toLowerCase() + ' '; for (const [r, k] of ARTMAP) if (r.test(n)) return k; return MEAL_ART[e && (e.meal || (e.t ? mealOf(e) : ''))] || 'soup'; };
+const art = (k, cls = '') => `<svg class="art ${cls}" viewBox="0 0 64 64" aria-hidden="true">${ART[k] || ART.soup}</svg>`;
+const artOf = (e, cls) => art(artKey(e), cls);
+const topOf = es => [...es].sort((a, b) => (+b.kcal || 0) - (+a.kcal || 0))[0];
 const PASTEL = ['#e8eeff', '#f0e9ff', '#e3f6ee', '#fff0e3', '#ffe9f1', '#e4f4fb'];
 
 /* ---------- home ---------- */
 const hidden = () => S.settings.hideKcal === true;
 const initial = () => { const n = String(prof().name || '').trim(); return n ? n[0].toUpperCase() : ''; };
-function renderHero(k) {
-  const t = tgt(k), s = sum(day(k).entries), left = t.kcal - s.kcal, over = left < 0, P = n0(t.p - s.p);
-  $('#hero').classList.toggle('over', over);
-  $('#h-l').textContent = over ? 'Calories over' : 'Calories left';
-  if (hidden()) { shown.hero = null; $('#h-n').textContent = '••••'; } else countTo('hero', Math.abs(left), ['h-n']);
-  $('#h-eye').innerHTML = hidden() ? ICON.eyeoff : ICON.eye; $('#h-eye').setAttribute('aria-label', hidden() ? 'Show calories' : 'Hide calories');
-  $('#h-sub').innerHTML = (P > 0 ? `<span class="pos num">+${P} g</span> protein to go` : '<span class="pos">Protein goal hit</span>') + ` · <span class="num">${hidden() ? '••••' : fmt(s.kcal)}</span> of ${hidden() ? '••••' : fmt(t.kcal)} eaten`;
-  $('#h-bar').style.width = Math.min(100, s.kcal / Math.max(t.kcal, 1) * 100) + '%';
-  const ty = dayType(k); $('#h-type').innerHTML = `${ty === 'workout' ? ICON.dumb : ICON.clock}${ty === 'workout' ? 'Workout day' : 'Rest day'}`;
-}
 function goalLine() { const p = prof(), g = +p.goalKg || null, cur = curW(); if (g == null) return { v: 'Set a goal', s: 'Get a date for your goal weight' };
   if (cur == null) return { v: `${n1(g).toFixed(1)} kg`, s: 'Log your weight to see a forecast' };
   if (Math.abs(g - cur) <= 0.3) return { v: 'Reached', s: `${n1(g).toFixed(1)} kg, nice work` };
   const tr = wTrend(), diff = g - cur, togo = `${Math.abs(diff).toFixed(1)} kg to go`;
   if (!tr.need && tr.wk * Math.sign(diff) > 0.1) { const d = Math.round(Math.abs(diff) / Math.abs(tr.wk) * 7); if (d <= 1095) return { v: goalDate(addDays(todayKey(), d)), s: `${togo} to ${n1(g).toFixed(1)} kg` }; }
   return { v: togo, s: `Goal ${n1(g).toFixed(1)} kg` }; }
-function renderTiles() { const t = todayKey(), st = streak(), ok = counts(t), gl = goalLine(), w = waterOf(t), g = wGoalW();
-  const left = bankOn() ? (() => { const b = bank(t); return `<button class="tl tall" data-tl="bank"><span class="tl-h" style="color:var(--accT)">Calorie bank</span><b class="num">${fmt(b.bal)}<small> kcal</small></b><small>${b.cover ? `Covering ${fmt(b.cover)} kcal today` : b.bal < 0 ? 'Over for the week' : 'Saved for the weekend'}</small><span class="pillb">Open bank</span><span class="tl-ft">Resets every Monday</span></button>`; })()
-    : (() => { const tg = tgt(t), s = sum(day(t).entries), left = Math.max(0, n0(tg.p - s.p)); return `<button class="tl tall" data-tl="protein"><span class="tl-h" style="color:var(--pro)">Protein</span><b class="num">${n0(s.p)}<small> / ${n0(tg.p)} g</small></b><small>${left ? `${left} g to go today` : 'Protein goal hit today'}</small><span class="pillb">Get ideas</span><span class="tl-ft">Meals today: ${day(t).entries.length}</span></button>`; })();
-  $('#tiles').innerHTML = left
-    + `<button class="tl" data-tl="shop"><span class="tl-h" style="color:var(--acc)">Eating out</span><small>See what fits</small><span class="emo" style="background:#fff0e3">🍛</span></button>`
-    + `<button class="tl" data-tl="streak"><span class="tl-h" style="color:var(--fat)">Streak</span><small class="num">${st} day${st === 1 ? '' : 's'}${st && !ok ? ' · log today' : ''}</small><span class="emo" style="background:#ffe9f1">🔥</span></button>`
-    + `<button class="tl wide" data-tl="goal"><span class="emo" style="background:#e3f6ee">🎯</span><span class="tx"><span class="tl-h" style="color:var(--pro);display:block">Goal forecast</span><b class="num" style="font-size:22px;display:block;margin-top:2px">${esc(gl.v)}</b><small>${esc(gl.s)}</small></span><span class="chev">${ICON.right}</span></button>`; }
+/* ---------- today (home) ---------- */
+const MORD = ['breakfast', 'lunch', 'snack', 'dinner'];
+const MW = { breakfast: 3, lunch: 4, snack: 1.5, dinner: 4 };
+const kc = v => hidden() ? '••••' : fmt(v);
+function macroSeg(s) { const c = s.c * 4, p = s.p * 4, f = s.f * 9, tot = c + p + f;
+  if (!(s.kcal > 0)) return '';
+  if (!tot) return '<i style="flex:1;background:var(--acc)"></i>';
+  return [[c, 'carb'], [p, 'pro'], [f, 'fat']].filter(x => x[0] > 0).map(([v, k]) => `<i style="flex:${v.toFixed(1)};background:var(--${k})"></i>`).join(''); }
+const mealGroups = k => { const es = day(k).entries; return MORD.map(m => ({ m, es: es.filter(e => mealOf(e) === m) })).filter(g => g.es.length); };
+function upcomingSlot(k) { const have = new Set(day(k).entries.map(mealOf)), cur = k === todayKey() ? mealOfTime(Date.now()) : 'breakfast', h = new Date().getHours();
+  const i0 = k === todayKey() && (h >= 22 || h < 4) ? 3 : Math.max(0, MORD.indexOf(cur));
+  for (let i = i0; i < MORD.length; i++) if (!have.has(MORD[i])) return MORD[i]; return null; }
+function slotKcal(k, slot) { const t = tgt(k), left = t.kcal - sum(day(k).entries).kcal; if (left <= 0) return 0;
+  const have = new Set(day(k).entries.map(mealOf)), rest = MORD.slice(MORD.indexOf(slot)).filter(m => !have.has(m)), w = rest.reduce((a, m) => a + MW[m], 0) || 1;
+  return r50(left * MW[slot] / w); }
+function mealCard(g, wide) { const top = topOf(g.es), s = sum(g.es), more = g.es.length - 1;
+  return `<button class="mcard${wide ? ' wide' : ''}" data-meal="${g.m}"><span class="mc-t"><b>${esc(top.name || 'Meal')}</b>${more ? `<em>+ ${more} more</em>` : ''}<small>${mealName(g.m)} · ${kc(s.kcal)} kcal</small></span>${artOf(top, 'mc-a')}<span class="ck" aria-hidden="true">${ICON.check}</span></button>`; }
+function renderMeals(k) { const gs = mealGroups(k); let h = '';
+  if (!gs.length) h = `<div class="mempty">${art('oats', 'mc-a')}<span><b>Nothing logged yet</b><small>Type what you ate in the bar below, or tap + to snap a photo.</small></span></div>`;
+  for (let i = 0, r = 0; i < gs.length; i += 2, r++) h += i + 1 < gs.length ? `<div class="mrow2 ${r % 2 ? 'r' : 'l'}">${mealCard(gs[i], r % 2 === 0)}${mealCard(gs[i + 1], r % 2 === 1)}</div>` : `<div class="mrow1">${mealCard(gs[i], true)}</div>`;
+  $('#h-meals').innerHTML = h;
+  const slot = upcomingSlot(k), up = $('#h-upc');
+  up.classList.toggle('hidden', !slot); up.parentElement.classList.toggle('solo', !slot);
+  if (slot) { up.dataset.upc = slot; up.innerHTML = `<span class="ut"><b>${mealName(slot)}</b><small>Upcoming</small></span><span class="dots4" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="up-k num">${hidden() ? '' : '~' + fmt(slotKcal(k, slot)) + ' kcal'}</span>`; up.setAttribute('aria-label', `Add ${mealName(slot)}`); }
+  const n = coachNote(k);
+  $('#h-note').innerHTML = `<span class="cn-h">${ICON.spark}Note from Nutrio</span><p>${esc(n.m)}</p><span class="cn-i">${n.ic.map(x => art(x, 'ci')).join('')}</span>`; }
+function coachNote(k) { const t = tgt(k), s = sum(day(k).entries), left = t.kcal - s.kcal, slot = upcomingSlot(k), P = n0(t.p - s.p);
+  if (!s.kcal) return { m: `Start with ${mealName(slot || 'breakfast').toLowerCase()}. You have ${kc(t.kcal)} kcal for today.`, ic: ['oats', 'egg', 'fruit'] };
+  if (left < 0) { const b = bankOn() ? bank(k) : null;
+    if (b && b.cover >= -left) return { m: `You're ${kc(-left)} kcal over, and your weekly bank covers it. Keep the rest of today light.`, ic: ['greens', 'fruit', 'cup'] };
+    return { m: `You're ${kc(-left)} kcal over today. A drink without sugar or some fruit is a good way to finish.`, ic: ['cup', 'fruit', 'greens'] }; }
+  if (left < 150) return { m: 'You are close to your goal for today. Plain water or tea fits well now.', ic: ['cup', 'lemon'] };
+  if (slot) return { m: `${mealName(slot)} can be about ${kc(slotKcal(k, slot))} kcal.${P > 15 ? ' Add lean protein and some greens.' : ' Add some greens.'}`, ic: P > 15 ? ['chicken', 'greens', 'egg', 'fish'] : ['greens', 'salad', 'fruit'] };
+  return { m: `${kc(left)} kcal left today.${P > 15 ? ` ${P} g protein to go.` : ' Protein is on track.'}`, ic: ['egg', 'fish', 'greens'] }; }
+function renderTiles() { const t = todayKey(), st = streak(), ok = counts(t), gl = goalLine();
+  const two = bankOn() ? (() => { const b = bank(t); return `<button class="mt" data-tl="bank"><span class="mi" style="color:var(--fat);background:var(--fatS)">${ICON.bank}</span><span class="tx"><small>Calorie bank</small><b class="num">${kc(b.bal)} kcal</b></span></button>`; })()
+    : (() => { const tg = tgt(t), s = sum(day(t).entries); return `<button class="mt" data-tl="protein"><span class="mi" style="color:var(--pro);background:var(--proS)">${ICON.dumb}</span><span class="tx"><small>Protein</small><b class="num">${n0(s.p)} / ${n0(tg.p)} g</b></span></button>`; })();
+  $('#tiles').innerHTML = `<button class="mt" data-tl="streak"><span class="mi" style="color:var(--acc);background:var(--accS)">${ICON.flame}</span><span class="tx"><small>Streak</small><b class="num">${st} day${st === 1 ? '' : 's'}${st && !ok ? ' · log today' : ''}</b></span></button>` + two
+    + `<button class="mt" data-tl="goal"><span class="mi" style="color:var(--pro);background:var(--proS)">${ICON.scale}</span><span class="tx"><small>Goal</small><b>${esc(gl.v)}</b></span></button>`
+    + `<button class="mt" data-tl="shop"><span class="mi" style="color:var(--carb);background:var(--carbS)">${ICON.food}</span><span class="tx"><small>Eating out</small><b>See what fits</b></span></button>`; }
 function bellItems() { const t = todayKey(), h = new Date().getHours(), st = S.settings, out = [], tg = tgt(t), s = sum(day(t).entries), w = waterOf(t), g = wGoalW(), sk = streak();
   const n = Object.values(S.days).filter(d => d.entries.length).length, last = st.lastBackup || 0;
   if (n >= 5 && Date.now() - last > 14 * 864e5) out.push({ ic: ICON.shield, t: 'Back up your data', m: last ? 'Last backup was ' + ago(last) + '.' : 'Your data lives only on this phone.', a: 'backup' });
   if (sk && !counts(t) && h >= 17) out.push({ ic: ICON.flame, t: `Keep your ${sk}-day streak`, m: 'Log 2 meals today so it keeps going.', a: 'add' });
-  if (h >= 18 && tg.p - s.p > 30) out.push({ ic: ICON.dumb, t: `${n0(tg.p - s.p)} g protein to go`, m: 'Ask Nutrio AI for a high protein idea.', a: 'suggest' });
+  if (h >= 18 && tg.p - s.p > 30) out.push({ ic: ICON.dumb, t: `${n0(tg.p - s.p)} g protein to go`, m: 'Ask Nutrio for a high protein idea.', a: 'suggest' });
   return out; }
+function bellAct(x) { closeSheet();
+  if (x.a === 'backup') exportJSON(); else if (x.a === 'add') sheetAdd('search'); else if (x.a === 'log') go('today'); else if (x.a === 'suggest') { go('chat'); me('suggest'); } }
 function sheetBell() { const it = bellItems();
   openSheet(head('Updates', 'Close') + `<div class="list bellsh">${it.length ? it.map((x, i) => `<button class="item" data-bi="${i}"><span class="ic">${x.ic}</span><span class="tx"><span class="nm">${esc(x.t)}</span><span class="mt">${esc(x.m)}</span></span><span class="chev" style="color:var(--mute)">${ICON.right}</span></button>`).join('') : `<div class="empty">All caught up. Nothing needs you right now.</div>`}</div>`, () => {
-    $('#sheet-in').onclick = e => { const b = e.target.closest('[data-bi]'); if (!b) return; const x = it[+b.dataset.bi]; closeSheet();
-      if (x.a === 'backup') exportJSON(); else if (x.a === 'add') sheetAdd('search'); else if (x.a === 'water') quickWater(); else if (x.a === 'log') go('today'); else if (x.a === 'suggest') { go('chat'); me('suggest'); } }; }); }
+    $('#sheet-in').onclick = e => { const b = e.target.closest('[data-bi]'); if (b) bellAct(it[+b.dataset.bi]); }; }); }
+function sheetMenu() { const it = bellItems(), cur = S.view;
+  const rows = [['stats', ICON.chart, 'Week', 'Your weekly statement'], ['today', ICON.list, 'Day by day', 'Every meal, any day'], ['foods', ICON.star, 'My Foods', 'Saved foods and history'], ['body', ICON.scale, 'Body', 'Weight, goal and profile'], ['set', ICON.gear, 'Settings', 'Targets, snap, lock and backup']].filter(r => r[0] !== cur);
+  openSheet(head('Menu', 'Close') + (it.length ? `<div class="list bellsh" style="margin-bottom:10px">${it.map((x, i) => `<button class="item" data-bi="${i}"><span class="ic">${x.ic}</span><span class="tx"><span class="nm">${esc(x.t)}</span><span class="mt">${esc(x.m)}</span></span><span class="chev" style="color:var(--mute)">${ICON.right}</span></button>`).join('')}</div>` : '')
+    + `<div class="list">${rows.map(([v, ic, l, m]) => `<button class="item" data-mv="${v}"><span class="ic">${ic}</span><span class="tx"><span class="nm">${l}</span><span class="mt">${m}</span></span><span class="chev" style="color:var(--mute)">${ICON.right}</span></button>`).join('')}
+    <button class="item" data-mv="eye"><span class="ic">${hidden() ? ICON.eye : ICON.eyeoff}</span><span class="tx"><span class="nm">${hidden() ? 'Show calories' : 'Hide calories'}</span><span class="mt">For when someone can see your screen</span></span></button></div>`, () => {
+    $('#sheet-in').onclick = e => { const b = e.target.closest('[data-bi]'); if (b) { bellAct(it[+b.dataset.bi]); return; } const m = e.target.closest('[data-mv]'); if (!m) return; closeSheet(); const v = m.dataset.mv;
+      if (v === 'eye') { S.settings.hideKcal = !hidden(); saveSettings(); render(); toast(hidden() ? 'Calories hidden' : 'Calories shown'); } else { if (v === 'today') S.sel = todayKey(); go(v); } }; }); }
+function sheetPlus() { const rows = [['snap', ICON.photo, 'Snap a photo', 'A meal, a menu or a food label'], ['add', ICON.search, 'Search foods', 'The food list, Recent or My Foods'], ['weight', ICON.scale, 'Log weight', 'For today'], ['ideas', ICON.spark, 'Food ideas', 'What fits what you have left'], ['shop', ICON.food, 'Eating out', 'Mamak, mixed rice, stalls']];
+  openSheet(head('Add', 'Close') + `<div class="list">${rows.map(([a, ic, l, m]) => `<button class="item" data-pa="${a}"><span class="ic">${ic}</span><span class="tx"><span class="nm">${l}</span><span class="mt">${m}</span></span></button>`).join('')}</div>`, () => {
+    $('#sheet-in').onclick = e => { const b = e.target.closest('[data-pa]'); if (!b) return; const a = b.dataset.pa; closeSheet(); S.sel = todayKey();
+      if (a === 'snap') { go('chat'); startSnap(); } else if (a === 'add') sheetAdd('search'); else if (a === 'weight') sheetWeight(); else if (a === 'ideas') { go('chat'); me('suggest'); } else if (a === 'shop') sheetShop(); }; }); }
 function quickWater() { const t = todayKey(); addWater(1, t); const w = waterOf(t), g = wGoalW(); toast(w >= g ? `Water goal hit: ${w}/${g} glasses` : `Water: ${w}/${g} glasses`, 'Undo', () => addWater(-1, t)); }
 function sheetWeight() { const t = todayKey(), cur = S.days[t] && S.days[t].weight, lw = latestWeight();
   openSheet(head('Log weight') + `<div class="wq"><button id="qw-m" aria-label="Less">−</button><div class="f"><input id="qw-kg" type="number" inputmode="decimal" step="0.1" min="20" max="400" value="${cur ? esc(n1(cur).toFixed(1)) : ''}" placeholder="${lw ? esc(n1(lw.weight).toFixed(1)) : '75.0'}" aria-label="Weight in kg"></div><button id="qw-p" aria-label="More">+</button></div>
@@ -309,19 +393,14 @@ function sheetWeight() { const t = todayKey(), cur = S.days[t] && S.days[t].weig
     $('#qw-m').onclick = () => { i.value = Math.max(20, base() - 0.1).toFixed(1); }; $('#qw-p').onclick = () => { i.value = (base() + 0.1).toFixed(1); };
     $('#qw-go').onclick = () => { const v = parseFloat(i.value || i.placeholder); if (!(v >= 20 && v <= 400)) { toast('That weight looks off'); return; } ensureDay(t).weight = n1(v); saveDay(t); closeSheet(); render(); toast(`Weight saved: ${n1(v).toFixed(1)} kg`); }; }); }
 const riRow = (e, sub, attrs) => `<button class="ri" ${attrs}><span class="em" aria-hidden="true">${emo(e)}</span><span class="tx"><span class="nm">${esc(e.name || 'Meal')}</span><span class="mt">${esc(sub)}</span></span><span class="kc num">${fmt(e.kcal)}<small>kcal</small></span></button>`;
-function renderHome() { const t = todayKey(); S.sel = t;
-  const nm = String(prof().name || '').trim(), ini = initial();
+function renderHome() { const t = todayKey(); S.sel = t; const ini = initial(), tg = tgt(t), s = sum(day(t).entries), left = tg.kcal - s.kcal;
   $('#h-av').innerHTML = ini ? esc(ini) : ICON.user;
-  $('#h-hi').textContent = greet() + (nm ? ', ' + nm.split(/\s+/)[0] : '');
-  $('#h-date').textContent = parseKey(t).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
+  $('#h-sub').textContent = `${parseKey(t).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' })} · ${kc(Math.abs(left))} kcal ${left < 0 ? 'over' : 'left'}`;
   $('#h-dot').classList.toggle('hidden', !bellItems().length);
-  renderHero(t); renderNudge(); renderWeek(); renderTiles(); renderNext();
-  const es = [...day(t).entries].sort((a, b) => b.t - a.t);
-  $('#hm-tot').textContent = es.length ? `${es.length} item${es.length === 1 ? '' : 's'} · ${fmt(sum(es).kcal)} kcal` : '';
-  $('#hm-all').classList.toggle('hidden', !es.length);
-  $('#hm-log').innerHTML = es.length ? es.slice(0, 4).map(e => riRow(e, `${mealName(mealOf(e))} · ${timeOf(e.t)}`, `data-e="${esc(e.id)}"`)).join('') + (es.length > 4 ? `<button class="ri" id="hm-more" style="justify-content:center;color:var(--accT);font-weight:750;min-height:50px">See ${es.length - 4} more</button>` : '')
-    : `<div class="empty">Nothing logged yet today. Tap Add food, or ask Nutrio AI.</div>`;
-}
+  $('#h-mbar').classList.toggle('over', left < 0);
+  $('#h-seg').innerHTML = `<span class="fill" style="width:${Math.min(100, s.kcal / Math.max(tg.kcal, 1) * 100).toFixed(1)}%">${macroSeg(s)}</span>`;
+  $('#h-eaten').innerHTML = `<b class="num">${kc(s.kcal)}</b> eaten`; $('#h-goal').innerHTML = `<b class="num">${kc(tg.kcal)}</b> goal`;
+  renderNudge(); renderWeek(); renderMeals(t); renderIdeas(); renderTiles(); }
 function renderDaySum(k) { const t = tgt(k), s = sum(day(k).entries), left = t.kcal - s.kcal;
   const M = [['Protein', s.p, t.p, 'pro'], ['Carbs', s.c, t.c, 'carb'], ['Fat', s.f, t.f, 'fat']];
   $('#t-sum').innerHTML = `<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="eyebrow" style="text-transform:none">Eaten</div><b class="num">${fmt(s.kcal)}<small style="font:700 14px var(--text);color:var(--mute)"> / ${fmt(t.kcal)} kcal</small></b></div><span class="tag" style="background:${left < 0 ? 'var(--redS)' : 'var(--proS)'};color:${left < 0 ? 'var(--red)' : 'var(--pro)'}">${fmt(Math.abs(left))} ${left < 0 ? 'over' : 'left'}</span></div>
@@ -347,7 +426,7 @@ function renderToday() {
   if (y) cp.textContent = `Copy yesterday's ${y.entries.length} meals`;
   const es = [...d.entries].sort((a, b) => a.t - b.t);
   $('#m-tot').textContent = es.length ? `${es.length} item${es.length === 1 ? '' : 's'} · ${fmt(sum(es).kcal)} kcal` : '';
-  const row = e => `<button class="item" data-e="${esc(e.id)}"><span class="ic ${esc(e.src)}">${ICON[e.src] || ICON.manual}</span><span class="tx"><span class="nm">${esc(e.name || 'Meal')}</span><span class="mt">${esc(timeOf(e.t))}${e.qty ? ' · ' + esc(e.qty) : ''}</span></span><span class="kc num">${fmt(e.kcal)}<small>P ${n0(e.p)} · C ${n0(e.c)} · F ${n0(e.f)}</small></span></button>`;
+  const row = e => `<button class="item" data-e="${esc(e.id)}"><span class="ic art-ic">${artOf(e)}</span><span class="tx"><span class="nm">${esc(e.name || 'Meal')}</span><span class="mt">${esc(timeOf(e.t))}${e.qty ? ' · ' + esc(e.qty) : ''}</span></span><span class="kc num">${fmt(e.kcal)}<small>P ${n0(e.p)} · C ${n0(e.c)} · F ${n0(e.f)}</small></span></button>`;
   $('#log').innerHTML = MEALS.map(([mk, l, c]) => { const g = es.filter(e => mealOf(e) === mk);
     return `<div class="mg"><div class="mgh"><span class="l"><i style="background:${cv(c)}"></i>${l}</span><span class="r"><span class="num">${g.length ? fmt(sum(g).kcal) + ' kcal' : ''}</span><button class="add" data-addm="${mk}" aria-label="Add to ${l}">${ICON.plus}</button></span></div>${g.length ? `<div class="list">${g.map(row).join('')}</div>` : ''}</div>`; }).join('')
     + (es.length ? '' : '<p class="note" style="text-align:center;margin-top:14px">Nothing logged yet. Tap + to add your first meal.</p>');
@@ -376,26 +455,61 @@ function nxRank(L) {
     return { ...x, s };
   }).sort((a, b) => b.s - a.s);
 }
-function renderNext() {
-  const k = todayKey();
-  const L = nxLeft(), sig = k + ':' + day(k).entries.length + ':' + n0(L.kcal) + ':' + n0(L.p);
+function renderIdeas() {
+  const k = todayKey(), L = nxLeft(), sig = k + ':' + day(k).entries.length + ':' + n0(L.kcal) + ':' + n0(L.p);
   if (sig !== nxSig) { if (nxSig) nxPage = 0; nxSig = sig; }
-  const P = n0(L.p), R = n0(L.kcal), pool = nxRank(L).slice(0, 24), pages = Math.max(1, Math.ceil(pool.length / 8));
-  const list = pool.slice((nxPage % pages) * 8, (nxPage % pages) * 8 + 8); nxShown = list;
-  $('#nx-sub').textContent = R <= 50 ? 'you hit your calories' : P <= 0 ? 'protein done' : `for ${nxSlotName()}`;
-  $('#nx-h').innerHTML = `<span>Ideas that fit: ${P > 0 ? `<b class="num">${P} g</b> protein` : '<b>protein hit</b>'} · <b class="num">${fmt(Math.abs(R))}</b> kcal ${R >= 0 ? 'left' : 'over'}</span>`;
-  const shop = `<button class="sug" data-shop="1" style="--pc:#fff0e3"><span class="top"><span class="tx"><span class="tg">Eating out</span><span class="nm">Mamak, mixed rice or a stall?</span></span><span class="art" aria-hidden="true">🍛</span></span><span class="sv">Dishes that fit what's left</span><span class="ft"><span>4 places</span><em>See dishes${ICON.right}</em></span></button>`;
-  $('#nx').innerHTML = (list.length ? list.map((x, i) => `<button class="sug" data-nx="${i}" style="--pc:${PASTEL[i % PASTEL.length]}" aria-label="Add ${esc(x.name)}"><span class="top"><span class="tx"><span class="tg ${x.mine ? 'mine' : ''}">${x.mine ? 'My food' : x.p * 4 / Math.max(x.kcal, 40) > 0.35 ? 'High protein' : 'Fits today'}</span><span class="nm">${esc(x.name)}</span></span><span class="art" aria-hidden="true">${emo(x)}</span></span><span class="sv">${esc(x.serving)} · P ${n0(x.p)} g</span><span class="ft"><span><b class="num">${fmt(x.kcal)}</b> kcal</span><em>Add${ICON.plus}</em></span></button>`).join('')
-    : `<div class="sug" style="--pc:var(--c1)"><span class="top"><span class="tx"><span class="tg">For you</span><span class="nm">Nothing in the list fits what's left</span></span></span><span class="sv">Tap Add food to key it in</span></div>`) + shop;
-}
-$('#nx-more').onclick = () => { nxPage++; renderNext(); $('#nx').scrollLeft = 0; };
+  const pool = nxRank(L).slice(0, 12), pages = Math.max(1, Math.ceil(pool.length / 2)), list = pool.slice((nxPage % pages) * 2, (nxPage % pages) * 2 + 2); nxShown = list;
+  const slot = upcomingSlot(k) || mealOfTime(Date.now());
+  $('#nx-t').innerHTML = `Ideas for ${slot === 'snack' ? 'a snack' : mealName(slot).toLowerCase()}${list.length ? ` <small>· ${list.length} pick${list.length === 1 ? '' : 's'}</small>` : ''}`;
+  $('#nx-more').classList.toggle('hidden', pool.length <= 2);
+  $('#nx').innerHTML = list.length ? list.map((x, i) => `<button class="idea" data-nx="${i}" aria-label="${esc(x.name)}"><span class="mc-t"><b>${esc(x.name)}</b><small>${kc(x.kcal)} kcal · P ${n0(x.p)} g</small></span>${art(artKey({ name: x.name, meal: slot }), 'mc-a')}<span class="ck add" data-nxa="${i}" role="button" aria-label="Add ${esc(x.name)}">${ICON.plus}</span></button>`).join('')
+    : `<div class="mempty"><span><b>Nothing in the list fits what's left</b><small>Tap + to key in your own food.</small></span></div>`; }
+$('#nx-more').onclick = () => { nxPage++; renderIdeas(); };
 $('#nx').onclick = e => {
-  if (e.target.closest('[data-shop]')) { sheetShop(); return; }
-  const b = e.target.closest('[data-nx]'); if (!b) return; const x = nxShown[+b.dataset.nx]; if (!x) return;
-  b.classList.add('done');
-  const en = addEntry({ name: x.name, src: 'food', qty: x.serving, meal: defMeal(), kcal: n0(x.kcal), p: n1(x.p), c: n1(x.c), f: n1(x.f) }, true);
+  const a = e.target.closest('[data-nxa]'), b = e.target.closest('[data-nx]'); if (!b) return; const x = nxShown[+b.dataset.nx]; if (!x) return;
+  const slot = upcomingSlot(todayKey()) || defMeal();
+  if (!a) { openMeal({ mode: 'idea', x, meal: slot }); return; }
+  S.sel = todayKey(); b.classList.add('done');
+  const en = addEntry({ name: x.name, src: 'food', qty: x.serving, meal: slot, kcal: n0(x.kcal), p: n1(x.p), c: n1(x.c), f: n1(x.f) }, true);
   toast('Added ' + x.name, 'Undo', () => removeEntry(en.k, en.id, true));
 };
+
+/* ---------- meal detail ---------- */
+let MD = null, mdMac = false;
+function openMeal(m) { MD = m; mdMac = false; go('meal'); }
+function mdItems() { if (!MD) return []; if (MD.mode === 'meal') return day(MD.k).entries.filter(e => mealOf(e) === MD.meal).sort((a, b) => a.t - b.t);
+  const x = MD.x; return [{ name: x.name, kcal: +x.kcal || 0, p: +x.p || 0, c: +x.c || 0, f: +x.f || 0, qty: x.serving || '1 serving', meal: MD.meal }]; }
+const mealFoodName = es => es.length === 1 ? String(es[0].name || 'Meal') : es.map(e => String(e.name || 'Meal')).join(' + ').slice(0, 60);
+const isFav = es => { const n = mealFoodName(es).toLowerCase(); return S.foods.some(f => String(f.name || '').toLowerCase() === n); };
+function renderMeal() { const es = mdItems(); if (!es.length) { setTimeout(goBack, 0); return; }
+  const s = sum(es), top = topOf(es), idea = MD.mode === 'idea', more = es.length - 1;
+  $('#md-h').textContent = idea ? (MD.meal === 'snack' ? 'Snack idea' : `${mealName(MD.meal)} idea`) : mealName(MD.meal);
+  $('#md-art').innerHTML = artOf(top, 'big');
+  $('#md-ings').innerHTML = es.slice(0, 5).map(e => `<div class="ing">${artOf(e, 'ci')}<span><b>${esc(e.name || 'Meal')}</b><small>${esc(e.qty || '1 serving')}</small></span></div>`).join('') + (es.length > 5 ? `<div class="ing more">+ ${es.length - 5} more</div>` : '');
+  $('#md-n').textContent = idea || !more ? (top.name || 'Meal') : `${top.name || 'Meal'} + ${more} more`;
+  $('#md-s').textContent = idea ? (MD.x.mine ? 'From My Foods' : 'Fits what you have left today') : `${es.length} item${es.length === 1 ? '' : 's'} · ${MD.k === todayKey() ? 'Today' : parseKey(MD.k).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' })}`;
+  $('#md-k').textContent = `${kc(s.kcal)} kcal`;
+  $('#md-per').textContent = idea ? 'Per serving' : 'Whole meal';
+  $('#md-mac').checked = mdMac; $('#md-macs').classList.toggle('hidden', !mdMac);
+  const ck = s.c * 4, pk = s.p * 4, fk = s.f * 9, T = ck + pk + fk || 1;
+  $('#md-macs').innerHTML = [['carb', 'Carbs', s.c, ck], ['pro', 'Protein', s.p, pk], ['fat', 'Fat', s.f, fk]].map(([c, l, g, v]) => `<div class="mc ${c}"><b class="num">${n0(g)}g</b><span>${l}</span><small class="num">${Math.round(v / T * 100)}%</small></div>`).join('');
+  $('#md-list').innerHTML = idea ? '' : `<h2>In this meal</h2><div class="list">${es.map(e => `<button class="item" data-e="${esc(e.id)}"><span class="ic art-ic">${artOf(e)}</span><span class="tx"><span class="nm">${esc(e.name || 'Meal')}</span><span class="mt">${esc(timeOf(e.t))}${e.qty ? ' · ' + esc(e.qty) : ''}</span></span><span class="kc num">${kc(e.kcal)}<small>kcal</small></span></button>`).join('')}</div><p class="note">Tap an item to change or remove it.</p>`;
+  $('#md-al').textContent = idea ? `Add to ${mealName(MD.meal)}` : `Add more to ${mealName(MD.meal)}`;
+  $('#md-ak').textContent = idea ? `+${kc(s.kcal)} kcal` : '';
+  const fav = isFav(es); $('#md-fav').innerHTML = fav ? ICON.heartf : ICON.heart; $('#md-fav').classList.toggle('on', fav); $('#md-fav').setAttribute('aria-label', fav ? 'Saved in My Foods' : 'Save to My Foods'); }
+$('#md-mac').onchange = e => { mdMac = e.target.checked; renderMeal(); };
+$('#md-list').onclick = e => { const b = e.target.closest('[data-e]'); if (!b || !MD || MD.mode !== 'meal') return; S.sel = MD.k; const en = day(MD.k).entries.find(x => x.id === b.dataset.e); if (en) sheetEntry(en); };
+$('#md-add').onclick = () => { if (!MD) return;
+  if (MD.mode === 'meal') { S.sel = MD.k; sheetAdd('search', MD.meal); return; }
+  const x = MD.x, meal = MD.meal; S.sel = todayKey();
+  const en = addEntry({ name: x.name, src: 'food', qty: x.serving, meal, kcal: n0(x.kcal), p: n1(x.p), c: n1(x.c), f: n1(x.f) }, true);
+  goBack(); toast(`Added to ${mealName(meal)}`, 'Undo', () => removeEntry(en.k, en.id, true)); };
+$('#md-fav').onclick = () => { const es = mdItems(); if (!es.length) return; if (isFav(es)) { toast('Already in My Foods'); return; }
+  const s = sum(es); saveAsFood({ name: mealFoodName(es), serving: es.length === 1 ? (es[0].qty || '1 serving') : '1 meal', kcal: n0(s.kcal), p: n1(s.p), c: n1(s.c), f: n1(s.f) }); renderMeal(); toast('Saved to My Foods'); };
+$('#md-menu').onclick = () => { const es = mdItems(); if (!es.length) return; const idea = MD.mode === 'idea';
+  openSheet(head(idea ? 'This idea' : mealName(MD.meal), 'Close') + `<div class="list">${idea ? '' : `<button class="item" data-mm="day"><span class="ic">${ICON.list}</span><span class="tx"><span class="nm">Open this day</span><span class="mt">Every meal for the day</span></span></button>`}
+    <button class="item" data-mm="chat"><span class="ic">${ICON.chat}</span><span class="tx"><span class="nm">Ask Nutrio</span><span class="mt">Type what you ate in the chat</span></span></button></div>`, () => {
+    $('#sheet-in').onclick = e => { const b = e.target.closest('[data-mm]'); if (!b) return; closeSheet(); if (b.dataset.mm === 'day') { S.sel = MD.k; go('today'); } else go('chat'); }; }); };
 
 /* ---------- weekly summary ---------- */
 function weekSum(start) {
@@ -419,12 +533,11 @@ function renderWeek() {
    <div class="tile"><span style="color:var(--lab)">Days logged</span><b class="num">${w.n}/7</b><small>days with meals</small></div>
    <div class="tile" style="grid-column:1/-1"><span style="color:var(--mute)">Weight change</span><b class="num" style="color:${cc}">${w.ch == null ? '–' : (w.ch > 0 ? '+' : '') + w.ch.toFixed(1) + ' kg'}</b><small>7-day average vs the week before</small></div>
   </div><div class="wsa"><button class="btn soft" id="ws-more">See stats</button><button class="btn pri" id="ws-ok">Got it</button></div></div>`;
-  $('#ws-more').onclick = () => { wkOff = start === monday(t) ? 0 : -1; go('stats'); };
+  $('#ws-more').onclick = () => { pMode = 'week'; pOff = start === monday(t) ? 0 : -1; go('stats'); };
   $('#ws-ok').onclick = () => { S.settings.wkSeen = start; saveSettings(); renderWeek(); toast('See you next Sunday'); };
 }
 
 /* ---------- stats view ---------- */
-let wkOff = 0;
 function area(vals, color, id) { const W = 140, H = 56, pts = vals.map((v, i) => v == null ? null : [i / (vals.length - 1) * W, v]).filter(Boolean);
   if (!pts.length) return `<svg class="ar" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="M0 ${H - 2}H${W}" stroke="var(--c3)" stroke-width="2" stroke-dasharray="3 4" fill="none"/></svg>`;
   const ys = pts.map(p => p[1]), lo = Math.min(...ys), hi = Math.max(...ys), span = hi - lo || Math.max(hi, 1), base = id === 'w' ? lo - span * 0.25 : 0, top = hi + span * 0.15;
@@ -433,47 +546,68 @@ function area(vals, color, id) { const W = 140, H = 56, pts = vals.map((v, i) =>
   for (let i = 1; i < P.length; i++) { const [x0, y0] = P[i - 1], [x1, y1] = P[i], cx = (x0 + x1) / 2; d += ` C${cx.toFixed(1)} ${y0.toFixed(1)} ${cx.toFixed(1)} ${y1.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`; }
   const g = 'ag' + id, last = P[P.length - 1], fill = P.length > 1 ? `${d} L${last[0].toFixed(1)} ${H} L${P[0][0].toFixed(1)} ${H} Z` : '';
   return `<svg class="ar" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".32"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>${fill ? `<path d="${fill}" fill="url(#${g})"/>` : ''}<path d="${d}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3" fill="${color}" vector-effect="non-scaling-stroke"/></svg>`; }
-function sheetWeek() { const opts = [0, -1, -2, -3].map(o => { const st = addDays(monday(todayKey()), o * 7); return [o, o === 0 ? 'This week' : o === -1 ? 'Last week' : `${-o} weeks ago`, `${fmtD(st)} – ${fmtD(addDays(st, 6))}`]; });
-  openSheet(head('Pick a week', 'Close') + `<div class="list">${opts.map(([o, l, r]) => `<button class="item" data-wo="${o}"><span class="tx"><span class="nm">${l}</span><span class="mt">${esc(r)}</span></span>${o === wkOff ? `<span style="color:var(--acc)">${ICON.check}</span>` : ''}</button>`).join('')}</div>`, () => {
-    $('#sheet-in').onclick = e => { const b = e.target.closest('[data-wo]'); if (!b) return; wkOff = +b.dataset.wo; closeSheet(); renderStats(); }; }); }
-let rlRows = [];
+/* ---------- week view (statement) ---------- */
+let pMode = 'week', pOff = 0;
+const isoWeek = k => { const d = parseKey(k); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const y1 = new Date(d.getFullYear(), 0, 4); return 1 + Math.round(((d - y1) / 864e5 - 3 + (y1.getDay() + 6) % 7) / 7); };
+const MON3 = k => parseKey(k).toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
+const DAY3 = k => parseKey(k).toLocaleDateString('en-US', { weekday: 'short' });
+const keysFrom = (a, b) => { const out = []; for (let k = a; k <= b && out.length < 400; k = addDays(k, 1)) out.push(k); return out; };
+function periodRows() { const t = todayKey(), rows = [];
+  if (pMode === 'month') { const d = parseKey(t); d.setDate(1); d.setMonth(d.getMonth() + pOff); const s = keyOf(d), e = keyOf(new Date(d.getFullYear(), d.getMonth() + 1, 0));
+    for (let ws = monday(s); ws <= e; ws = addDays(ws, 7)) { const a = ws < s ? s : ws, b = addDays(ws, 6) > e ? e : addDays(ws, 6); rows.push({ lab: `${MON3(a)} ${parseKey(a).getDate()}–${parseKey(b).getDate()}`, ks: keysFrom(a, b), cur: t >= a && t <= b }); }
+    return { s, e, rows }; }
+  if (pMode === 'year') { const y = new Date().getFullYear() + pOff;
+    for (let m = 0; m < 12; m++) { const a = keyOf(new Date(y, m, 1)), b = keyOf(new Date(y, m + 1, 0)); rows.push({ lab: MON3(a), ks: keysFrom(a, b), cur: t >= a && t <= b }); }
+    return { s: keyOf(new Date(y, 0, 1)), e: keyOf(new Date(y, 11, 31)), rows }; }
+  const s = addDays(monday(t), pOff * 7); for (let i = 0; i < 7; i++) { const k = addDays(s, i); rows.push({ lab: `${DAY3(k).toUpperCase()} ${parseKey(k).getDate()}`, ks: [k], cur: k === t }); }
+  return { s, e: addDays(s, 6), rows }; }
+const logged = k => !!(S.days[k] && S.days[k].entries.length);
+const lateEater = k => (S.days[k] ? S.days[k].entries : []).some(e => { const h = new Date(e.t).getHours(); return h >= 21 || h < 4; });
+function aggRow(r, t) { const lg = r.ks.filter(k => k <= t && logged(k)), n = lg.length;
+  if (!n) return { n, v: 0, tg: tgt(r.ks[0]).kcal, c: 0, p: 0, f: 0, sum: 0 };
+  const a = lg.reduce((o, k) => { const s = sum(S.days[k].entries); o.kcal += s.kcal; o.c += s.c; o.p += s.p; o.f += s.f; o.tg += tgt(k).kcal; return o; }, { kcal: 0, c: 0, p: 0, f: 0, tg: 0 });
+  return { n, v: a.kcal / n, tg: a.tg / n, c: a.c / n, p: a.p / n, f: a.f / n, sum: a.kcal }; }
+const joinAnd = xs => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' & ' + xs[xs.length - 1];
 function renderStats() {
-  const st = streak(), W = wStreak(), ok = counts(todayKey());
+  const st = streak(), ok = counts(todayKey()), t = todayKey();
   $('#st-fire').innerHTML = `<span class="fl ${st ? '' : 'off'}">${ICON.flame}</span><span><b class="num">${st}</b><div class="s">day streak${st && !ok ? ' · log today' : ''}</div></span><span class="w"><b class="num">${stats().best}</b><div class="s">best streak</div></span>`;
-  const start = addDays(monday(todayKey()), wkOff * 7), days = [...Array(7)].map((_, i) => addDays(start, i)), t = todayKey();
-  $('#wk-t').innerHTML = `${wkOff === 0 ? 'This week' : wkOff === -1 ? 'Last week' : `${-wkOff} weeks ago`}${ICON.down}`;
-  $('#wk-r').textContent = `${fmtD(start)} – ${fmtD(days[6])}`;
-  $('#wk-next').disabled = wkOff >= 0;
-  const rows = days.map(k => { const d = S.days[k], s = sum(d ? d.entries : []), tg = tgt(k); return { k, s, tg, logged: !!(d && d.entries.length), fut: k > t }; });
-  const mx = Math.max(...rows.map(r => Math.max(r.s.kcal, r.tg.kcal)), 1) * 1.08;
-  $('#wk-bars').innerHTML = rows.map((r, i) => { const col = !r.logged ? 'transparent' : onTarget(r.s.kcal, r.tg.kcal) ? 'var(--acc)' : r.s.kcal > r.tg.kcal ? 'var(--fat)' : 'var(--pro)';
-    return `<div class="bar"><div class="col"><i style="height:${r.s.kcal / mx * 100}%;background:${col};animation-delay:${i * 50}ms"></i><em style="bottom:${r.tg.kcal / mx * 100}%"></em></div><small class="num">${r.logged ? fmt(r.s.kcal) : '–'}</small><span style="${r.k === t ? 'color:var(--accT)' : ''}">${esc(DOW(r.k))}</span></div>`; }).join('');
-  const lg = rows.filter(r => r.logged), n = lg.length, av = f => n ? lg.reduce((a, r) => a + r.s[f], 0) / n : 0;
-  const onT = lg.filter(r => onTarget(r.s.kcal, r.tg.kcal)).length, pHit = lg.filter(r => r.s.p >= r.tg.p * 0.9).length;
-  const a1 = avg7(days[6]), a0 = avg7(addDays(days[6], -7)), ch = a1 != null && a0 != null ? a1 - a0 : null, past = rows.filter(r => !r.fut).length;
-  /* four insight cards */
-  const dx = `<div class="dx">${days.map(k => `<span style="${k === t ? 'color:var(--accT)' : ''}">${parseKey(k).getDate()}</span>`).join('')}</div>`;
-  const tk = n ? lg.reduce((a, r) => a + r.tg.kcal, 0) / n : 0, kd = n ? av('kcal') - tk : 0, tp = n ? lg.reduce((a, r) => a + r.tg.p, 0) / n : 0;
-  const ws = days.map(k => S.days[k] && S.days[k].weight ? +S.days[k].weight : null), wl = ws.filter(v => v != null);
-  const cnt = {}; for (const r of lg) for (const e of S.days[r.k].entries) { const nm = String(e.name || 'Meal'); cnt[nm] = cnt[nm] || { n: 0, e }; cnt[nm].n++; }
-  const top = Object.entries(cnt).sort((a, b) => b[1].n - a[1].n).slice(0, 3);
-  $('#ins').innerHTML = `<button class="ic2" data-in="kcal"><span class="lb">Calories eaten${ICON.right}</span><b class="num">${n ? fmt(av('kcal')) : '–'}<small> avg/day</small></b><span class="sub ${n ? (Math.abs(kd) <= tk * 0.05 ? 'pos' : kd > 0 ? 'neg' : 'pos') : ''}">${n ? (Math.abs(kd) < 25 ? 'Right on target' : `${fmt(Math.abs(kd))} ${kd > 0 ? 'over' : 'under'} target`) : 'No meals logged'}</span><div class="ch">${area(rows.map(r => r.fut ? null : r.s.kcal), '#4c5bfa', 'k')}${dx}</div></button>
-    <button class="ic2" data-in="pro"><span class="lb">Protein${ICON.right}</span><b class="num">${n ? n0(av('p')) + '<small> g/day</small>' : '–'}</b><span class="sub ${n && av('p') >= tp * 0.9 ? 'pos' : ''}">${n ? `${pHit} of ${n} days hit` : 'Target ' + n0(tgt(t).p) + ' g'}</span><div class="ch">${area(rows.map(r => r.fut ? null : r.s.p), '#de4884', 'p')}${dx}</div></button>
-    <button class="ic2" data-in="w"><span class="lb">Weight trend${ICON.right}</span><b class="num">${wl.length ? wl[wl.length - 1].toFixed(1) + '<small> kg</small>' : '–'}</b><span class="sub ${ch == null ? '' : ch <= 0 ? 'pos' : 'neg'}">${ch == null ? (wl.length ? `${wl.length} weigh-in${wl.length === 1 ? '' : 's'}` : 'No weigh-ins') : `${ch > 0 ? '+' : ''}${ch.toFixed(1)} kg vs week before`}</span><div class="ch">${area(ws, '#0e9c66', 'w')}${dx}</div></button>
-    <button class="ic2" data-in="top"><span class="lb">Top foods${ICON.right}</span><b>${top.length ? esc(top[0][0]) : '–'}</b><span class="sub">${top.length ? `${top[0][1].n} time${top[0][1].n === 1 ? '' : 's'} this week` : 'Nothing yet'}</span><div class="emos">${top.length ? top.map(([, v], i) => `<span style="background:${PASTEL[i]}">${emo(v.e)}</span>`).join('') : `<span style="background:var(--c2)">🍽️</span>`}</div></button>`;
-  /* recent logs */
-  const all = []; for (let i = 0; i < 21; i++) { const k = addDays(t, -i), d = S.days[k]; if (d) for (const e of d.entries) all.push({ k, e }); }
-  rlRows = all.sort((a, b) => b.e.t - a.e.t).slice(0, 8);
-  $('#rlog').innerHTML = rlRows.length ? rlRows.map(({ k, e }, i) => riRow(e, `${k === t ? 'Today' : k === addDays(t, -1) ? 'Yesterday' : parseKey(k).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' })} · ${timeOf(e.t)}`, `data-ri="${i}"`)).join('') : `<div class="empty">Your meals will show here once you log them.</div>`;
-  $('#wk-stats').innerHTML = [
-    ['Avg calories', n ? fmt(av('kcal')) : '–', 'kcal a day logged', 'acc'], ['Days logged', `${n}/${past}`, 'days with meals', 'pro'],
-    ['On target', `${onT}/${n}`, 'days in your kcal range', 'carb'], ['Protein hit', `${pHit}/${n}`, `avg ${n ? n0(av('p')) : 0} g a day`, 'fat'],
-  ].map(([l, v, sm, c]) => `<div class="tile"><span style="color:${cv(c)}">${l}</span><b class="num">${v}</b><small>${sm}</small></div>`).join('')
-  + `<div class="tile"><span style="color:var(--mute)">Weight</span><b class="num" style="color:${ch == null ? 'inherit' : ch <= 0 ? 'var(--pro)' : 'var(--fat)'}">${ch == null ? '–' : (ch > 0 ? '+' : '') + ch.toFixed(1) + ' kg'}</b><small>7-day avg vs week before</small></div>`;
+  for (const b of $$('#wk-mode [data-pm]')) b.classList.toggle('on', b.dataset.pm === pMode);
+  const P = periodRows(), A = P.rows.map(r => aggRow(r, t)), past = keysFrom(P.s, P.e < t ? P.e : t), lgDays = past.filter(logged);
+  const total = A.reduce((a, x) => a + x.sum, 0), nD = lgDays.length, onG = lgDays.filter(k => onTarget(sum(S.days[k].entries).kcal, tgt(k).kcal)).length;
+  const yr = parseKey(P.e).getFullYear();
+  $('#wk-h').textContent = pMode === 'week' ? `Week ${isoWeek(P.s)}` : pMode === 'month' ? parseKey(P.s).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : String(yr);
+  $('#wk-r').textContent = `${pMode === 'week' ? `${fmtD(P.s)} – ${fmtD(P.e)}` : pMode === 'month' ? `${nD} day${nD === 1 ? '' : 's'} logged` : `${nD} day${nD === 1 ? '' : 's'} logged`} · ${kc(total)} kcal`;
+  const mx = Math.max(...A.map(a => Math.max(a.v, a.tg)), 1) * 1.12;
+  const rowH = (r, a) => { const over = a.n && a.v > a.tg * 1.05, w = a.v / mx * 100, ck = a.c * 4, pk = a.p * 4, fk = a.f * 9;
+    const seg = a.n ? (ck + pk + fk ? [[ck, 'carb'], [pk, 'pro'], [fk, 'fat']].filter(x => x[0] > 0).map(([v, c]) => `<i style="flex:${v.toFixed(1)};background:var(--${c})"></i>`).join('') : '<i style="flex:1;background:var(--acc)"></i>') : '';
+    return `<div class="rr${r.cur ? ' cur' : ''}"><span class="rl">${esc(r.lab)}</span><span class="rb"><span class="rf" style="width:${w.toFixed(1)}%">${seg}</span><i class="tk" style="left:${(a.tg / mx * 100).toFixed(1)}%"></i></span><span class="rv">${over ? '<em>OVER</em>' : ''}${a.n ? kc(a.v) : '–'}</span></div>`; };
+  const ttl = { week: 'WEEKLY', month: 'MONTHLY', year: 'YEARLY' }[pMode], col = { week: 'DAY', month: 'WEEK', year: 'MONTH' }[pMode];
+  $('#rcpt').innerHTML = `<div class="rc-h"><button data-po="-1" aria-label="Earlier">${ICON.left}</button><span>${ttl} STATEMENT</span><button data-po="1" aria-label="Later"${pOff >= 0 ? ' disabled' : ''}>${ICON.right}</button></div>
+    <div class="rc-c"><span>${col}</span><span>${pMode === 'week' ? 'KCAL' : 'AVG KCAL'}</span></div>${P.rows.map((r, i) => rowH(r, A[i])).join('')}
+    <div class="rc-d"></div>
+    <div class="rc-t"><span>TOTAL</span><b class="num">${kc(total)}</b></div>
+    <div class="rc-t"><span>AVERAGE / DAY</span><b class="num">${nD ? kc(total / nD) : '–'}</b></div>
+    <div class="rc-t"><span>ON GOAL</span><b class="num">${onG} / ${past.length} DAYS</b></div>
+    <div class="rc-l"><span><i style="background:var(--carb)"></i>Carbs</span><span><i style="background:var(--pro)"></i>Protein</span><span><i style="background:var(--fat)"></i>Fat</span><span><i class="tkl"></i>Target</span></div>`;
+  /* note */
+  const overDays = lgDays.filter(k => sum(S.days[k].entries).kcal > tgt(k).kcal * 1.05), late = overDays.filter(lateEater).length;
+  let m, ic;
+  if (!nD) { m = "Log a few days and I'll point out patterns here."; ic = ['oats', 'rice', 'fruit']; }
+  else if (!overDays.length) { m = `No day went over. ${onG} of ${nD} logged day${nD === 1 ? ' was' : 's were'} on goal.`; ic = ['greens', 'fruit', 'fish']; }
+  else { const what = pMode === 'week' ? `${joinAnd(overDays.map(DAY3))} went over.` : `${overDays.length} day${overDays.length === 1 ? '' : 's'} went over.`;
+    const lt = !late ? '' : late === overDays.length ? (late === 1 ? ' It had food after 9 PM.' : late === 2 ? ' Both had food after 9 PM.' : ' All of them had food after 9 PM.') : ` ${late} of them had food after 9 PM.`;
+    m = what + lt; ic = late ? ['night', 'cup', 'bread', 'cookie'] : ['rice', 'noodle', 'cake']; }
+  $('#wk-note').innerHTML = `<span class="cn-h">${ICON.spark}Note from Nutrio</span><p>${esc(m)}</p><span class="cn-i">${ic.map(x => art(x, 'ci')).join('')}</span>`;
+  const cw = curW(), ws = keysFrom(addDays(t, -20), t).map(k => S.days[k] && S.days[k].weight ? +S.days[k].weight : null);
+  $('#wk-w').innerHTML = `<span class="wl">Weight</span><b class="num">${cw == null ? '–' : n1(cw).toFixed(1)}<small> kg</small></b><span class="sp">${area(ws, 'var(--fat)', 'w')}</span><small class="ws">${cw == null ? 'Tap to log' : '7-day average'}</small>`;
   const list = earned(), got = list.filter(x => x.ok).length;
   $('#bd-c').textContent = `${got} of ${list.length} unlocked`;
   $('#badges').innerHTML = list.map(({ b, v, ok }) => `<div class="bd ${ok ? '' : 'off'}"><div class="medal" style="background:${cs(b[5])};color:${cv(b[5])}">${b[6]}</div><b>${esc(b[1])}</b><small>${esc(b[2])}</small>${ok ? '' : `<div class="pbar"><i style="width:${Math.max(0, Math.min(100, v / b[4] * 100))}%"></i></div>`}</div>`).join('');
 }
+$('#wk-mode').onclick = e => { const b = e.target.closest('[data-pm]'); if (!b) return; if (b.dataset.pm === 'day') { S.sel = todayKey(); go('today'); return; } pMode = b.dataset.pm; pOff = 0; renderStats(); };
+$('#rcpt').onclick = e => { const b = e.target.closest('[data-po]'); if (!b || b.disabled) return; pOff = Math.min(0, pOff + +b.dataset.po); renderStats(); };
+$('#wk-w').onclick = () => go('body');
+$('#wk-menu').onclick = sheetMenu;
 const MILES = [3, 7, 14, 30, 60, 100];
 function sheetStreak() {
   const t = todayKey(), st = streak(), ok = counts(t), s = stats(), W = wStreak(), nx = MILES.find(m => m > st), pv = [...MILES].reverse().find(m => m <= st) || 0;
@@ -493,7 +627,7 @@ function confetti() { const box = document.createElement('div'), C = ['--acc', '
   document.body.appendChild(box); setTimeout(() => box.remove(), 3000); }
 function celebrate(b, more) {
   if (!b) return; if ($('#sheet').classList.contains('show')) { toast('Badge unlocked: ' + b[1]); return; }
-  openSheet(head('Badge unlocked', 'Close') + `<div class="card hero2" style="padding:26px 16px"><div class="medal big" style="background:${cs(b[5])};color:${cv(b[5])}">${b[6]}</div><div class="d" style="font-size:28px;font-weight:800;margin-top:12px">${esc(b[1])}</div><div class="lbl">${esc(b[2])}</div>${more ? `<p class="note">Plus ${more} more on the Insights tab.</p>` : ''}</div>
+  openSheet(head('Badge unlocked', 'Close') + `<div class="card hero2" style="padding:26px 16px"><div class="medal big" style="background:${cs(b[5])};color:${cv(b[5])}">${b[6]}</div><div class="d" style="font-size:28px;font-weight:800;margin-top:12px">${esc(b[1])}</div><div class="lbl">${esc(b[2])}</div>${more ? `<p class="note">Plus ${more} more on the Week page.</p>` : ''}</div>
    <div class="sh-acts"><button class="btn pri" data-x="close">${b[0].startsWith('st') ? 'Keep the fire going' : 'Nice'}</button></div>`);
   confetti();
 }
@@ -646,7 +780,7 @@ function sheetGoal() { const p = prof();
   }); }
 
 /* ---------- settings view ---------- */
-function applyLook() { const r = document.documentElement; delete r.dataset.skin; delete r.dataset.theme; const m = $('meta[name="theme-color"]'); if (m) m.content = '#4a5af6'; }
+function applyLook() { const r = document.documentElement; delete r.dataset.skin; delete r.dataset.theme; const m = $('meta[name="theme-color"]'); if (m) m.content = '#f3f7f4'; }
 const standalone = () => window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 function renderSet() {
   const T = S.settings.targets, single = isSingle(); $('#s-split').checked = !single; $('#s-onewrap').classList.toggle('hidden', !single); $('#s-splitwrap').classList.toggle('hidden', single);
@@ -956,7 +1090,7 @@ function renderChatSum() { const el = $('#c-sum'); if (!el) return; const k = to
 /* ---------- chat: replies ---------- */
 const hello = () => { const h = new Date().getHours(); return h < 5 ? 'Up late!' : h < 12 ? 'Good morning!' : h < 18 ? 'Good afternoon!' : 'Good evening!'; };
 const pick = a => a[Math.floor(Math.random() * a.length)];
-const HELP = 'You can type things like:\n• **nasi lemak telur + teh o ais**\n• **2 roti canai, kopi o** (quantities work)\n• **burger 450kcal 25p** (your own numbers)\n• **weight 74.6** or **berat 74.6**\n• **left**, **suggest**, **eat out**, **bank**, **streak**\n• **same as yesterday**, **undo**\nOr tap the camera to snap a meal or a menu.';
+const HELP = 'You can type things like:\n• **nasi lemak telur + teh o ais**\n• **2 roti canai, kopi o** (quantities work)\n• **burger 450kcal 25p** (your own numbers)\n• **weight 74.6** or **berat 74.6**\n• **left**, **this week**, **suggest**, **eat out**, **bank**, **streak**\n• **same as yesterday**, **undo**\nOr tap the camera to snap a meal or a menu.';
 function sumMsg() { const k = todayKey(), t = tgt(k), s = sum(day(k).entries), L = t.kcal - s.kcal, P = t.p - s.p, b = bankOn() ? bank(k) : null;
   const n = day(k).entries.length;
   return { text: `${n ? `Today so far: **${fmt(s.kcal)} / ${fmt(t.kcal)} kcal**.` : 'Nothing logged today yet.'} ${L >= 0 ? `**${fmt(L)} kcal** left` : `**${fmt(-L)} kcal** over`}, protein ${P > 0 ? `**${n0(P)} g** to go` : '**goal hit**'}.\nCarbs ${n0(s.c)}/${n0(t.c)} g · Fat ${n0(s.f)}/${n0(t.f)} g${b ? `\nWeekly bank: **${fmt(b.bal)} kcal**${b.cover ? ` (covering ${fmt(b.cover)} kcal today)` : ''}` : ''}`,
@@ -996,6 +1130,7 @@ function handle(raw) { const t = norm(raw).trim(), k = todayKey(), words = t.spl
   if (/\bstreak\b/.test(t)) return bot(streakMsg());
   if ((m = t.match(/\b(mamak|kopitiam|nasi campur|mixed rice|campur|breakfast stall|gerai|warung|stall|hawker|makan luar|eat out|eating out|kedai|restoran|restaurant)\b/))) { const rest = toks(t.replace(/\b(mamak|kopitiam|nasi campur|mixed rice|campur|breakfast stall|gerai|warung|stall|hawker|makan luar|eat out|eating out|kedai|restoran|restaurant|luar|mode|mod|menu|apa|ok|sesuai|best|ngam|pergi|kat|pagi|at|what|good|go)\b/g, ' '));
     if (!rest.length) return bot(shopMsg({ mamak: 'mamak', kopitiam: 'kopitiam', 'nasi campur': 'campur', 'mixed rice': 'campur', campur: 'campur', 'breakfast stall': 'gerai', gerai: 'gerai', warung: 'gerai', stall: 'gerai' }[m[1]] || (/\b(gerai|warung|stall)\b/.test(t) ? 'gerai' : null))); }
+  if (/\b(this week|minggu ni|minggu ini|week|minggu|weekly)\b/.test(t)) return bot(weekMsg());
   if (/(cadang|suggest|nak makan apa|makan apa|idea makan|recommend|lapar|apa (patut|boleh|nak) makan|what (should|can|to) i eat|what to eat|hungry|ideas?)/.test(t)) return bot(suggestMsg());
   if (/(baki|lagi berapa|berapa lagi|\bleft\b|summary|ringkasan|status|macam mana hari|dah makan berapa|total|kira kalori|how am i doing|remaining)/.test(t)) return bot(sumMsg());
   if (/^(snap|gambar|photo|foto|camera|kamera|scan)\b/.test(t)) return startSnap();
@@ -1005,6 +1140,11 @@ function handle(raw) { const t = norm(raw).trim(), k = todayKey(), words = t.spl
   if (r.items.length) bot(cardMsg(r.items, r.meal, r.items.some(i => i.unsure) ? 'I think you mean this. Swap it if I got it wrong:' : r.items.some(i => i.custom) ? 'Ok, using your numbers:' : pick(['Here is what I got:', 'Got it, here you go:', 'Ok, is this right?'])));
   for (const u of r.unknown) bot({ text: `I don't know "${u}" yet. Save it as a new food? Then I'll remember it.`, acts: [{ l: 'Save new food', a: 'newFood', d: { name: cap1(u) }, p: true }, { l: 'Key in once', a: 'keyIn', d: { name: cap1(u) } }] });
   if (!r.items.length && !r.unknown.length) bot({ text: "Hmm, I didn't quite get that. Try something like **nasi lemak telur + teh o ais**, **weight 74.6** or **2 roti canai**.", acts: [{ l: 'What can I type?', a: 'say', d: 'help' }] }); }
+function weekMsg() { const t = todayKey(), lg = keysFrom(monday(t), t).filter(logged);
+  if (!lg.length) return { text: "Nothing logged this week yet. Tell me what you ate and I'll start counting." };
+  const ss = lg.map(k => ({ k, s: sum(S.days[k].entries), tg: tgt(k) })), tot = ss.reduce((a, r) => a + r.s.kcal, 0), on = ss.filter(r => onTarget(r.s.kcal, r.tg.kcal)).length;
+  const over = ss.filter(r => r.s.kcal > r.tg.kcal * 1.05).map(r => DAY3(r.k)), pAvg = ss.reduce((a, r) => a + r.s.p, 0) / ss.length;
+  return { text: `This week so far: **${fmt(tot)} kcal** over ${lg.length} logged day${lg.length === 1 ? '' : 's'}, about **${fmt(tot / lg.length)} a day**.\nOn goal: ${on} of ${lg.length} days.${over.length ? `\nWent over: ${joinAnd(over)}.` : ''}\nProtein: about ${n0(pAvg)} g a day (target ${n0(tgt(t).p)} g).`, acts: [{ l: 'Open Week', a: 'go', d: 'stats' }] }; }
 function undoLast() { const k = todayKey(), d = S.days[k]; if (!d || !d.entries.length) return bot({ text: 'Nothing logged today to remove.' });
   const e = [...d.entries].sort((a, b) => b.t - a.t)[0]; d.entries = d.entries.filter(x => x.id !== e.id); saveDay(k); render();
   bot({ text: `Removed **${e.name || 'Meal'}** (${fmt(e.kcal)} kcal).`, acts: [{ l: 'Put it back', a: 'restore', d: { k, e }, once: true }] }); }
@@ -1090,7 +1230,7 @@ async function onSnapFile(f) { let img; try { img = await shrink(f); } catch (e)
   typing = Math.max(0, typing - 1); snapResult(out); }
 
 /* ---------- chat: wiring ---------- */
-const CHIPS = [['Left today', 'left today'], ['Suggest food', 'suggest'], ['Weight', '', 'weight '], ['Eating out', 'eat out'], ['Same as yesterday', 'same as yesterday'], ['Bank', 'bank'], ['Help', 'help']];
+const CHIPS = [['Left today', 'left today'], ['This week', 'this week'], ['Suggest food', 'suggest'], ['Weight', '', 'weight '], ['Eating out', 'eat out'], ['Same as yesterday', 'same as yesterday'], ['Bank', 'bank'], ['Help', 'help']];
 $('#qchips').innerHTML = CHIPS.map(([l, s, pre], i) => `<button data-q="${i}">${esc(l)}</button>`).join('');
 $('#qchips').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; const [, s, pre] = CHIPS[+b.dataset.q]; if (pre) { const i = $('#c-in'); i.value = pre; i.focus(); } else me(s); };
 $('#c-form').onsubmit = e => { e.preventDefault(); const i = $('#c-in'), v = i.value.trim(); if (!v) return; i.value = ''; me(v); };
@@ -1099,7 +1239,7 @@ $('#snapf').onchange = e => { const f = e.target.files && e.target.files[0]; e.t
 $('#c-in').addEventListener('focus', () => document.body.classList.add('typing'));
 $('#c-in').addEventListener('blur', () => setTimeout(() => document.body.classList.remove('typing'), 150));
 $('#c-sum').onclick = () => go('home');
-$('#c-back').onclick = () => go('home');
+$('#c-back').onclick = goBack;
 $('#c-set').onclick = () => go('set');
 $('#msgs').onclick = e => {
   const a = e.target.closest('[data-ai]'); if (a) { runAct(+a.dataset.mi, +a.dataset.ai); return; }
@@ -1124,35 +1264,35 @@ $('#go-foods').innerHTML = ICON.star; $('#go-foods').onclick = () => go('foods')
 $('#c-set').innerHTML = ICON.gear; $('#c-back').innerHTML = ICON.back; $('#t-add').innerHTML = ICON.plus; $('#nx-more').innerHTML = ICON.shuffle + 'Shuffle'; $('#c-cam').innerHTML = ICON.photo; $('#c-send').innerHTML = ICON.send;
 
 /* ---------- navigation + events ---------- */
-function go(v) { if (!$('#v-' + v)) return; if (v === 'set' && S.view !== 'set') S.prev = S.view; if (v === 'home') S.sel = todayKey(); S.view = v; $('#set-back').classList.toggle('hidden', !(v === 'set' && S.prev === 'chat')); for (const x of $$('#tabs [data-v]')) x.classList.toggle('on', x.dataset.v === v);
-  $('#composer').classList.toggle('hidden', v !== 'chat'); document.body.classList.toggle('chatv', v === 'chat');
+const ROOT = ['home', 'stats'];
+function go(v, back) { if (!$('#v-' + v)) return;
+  if (!back && v !== S.view) { if (ROOT.includes(v)) S.hist = []; else { S.hist = S.hist || []; S.hist.push(S.view); if (S.hist.length > 8) S.hist.shift(); } }
+  if (v === 'home') S.sel = todayKey(); S.view = v;
+  const bb = ROOT.includes(v); $('#bbar').classList.toggle('hidden', !bb); $('#mdbar').classList.toggle('hidden', v !== 'meal');
+  $('#bb-ph').textContent = v === 'stats' ? 'Ask about your week…' : 'I ate…';
+  $('#bb-sw').innerHTML = v === 'stats' ? ICON.home : ICON.chart; $('#bb-sw').setAttribute('aria-label', v === 'stats' ? 'Today' : 'Week');
+  $('#composer').classList.toggle('hidden', v !== 'chat'); document.body.classList.toggle('chatv', v === 'chat'); document.body.classList.toggle('bbv', bb); document.body.classList.toggle('mdv', v === 'meal');
   for (const s of $$('main > section')) { const on = s.id === 'v-' + v; s.classList.toggle('hidden', !on); if (on) { s.classList.remove('view'); void s.offsetWidth; s.classList.add('view'); } }
   window.scrollTo(0, 0); render(); if (v === 'chat') drawChat(); }
-function render() { applyLook(); if (S.view === 'chat') renderChatSum(); else if (S.view === 'home') renderHome(); else if (S.view === 'today') renderToday(); else if (S.view === 'foods') renderFoods(); else if (S.view === 'stats') renderStats(); else if (S.view === 'body') renderBody();
+function goBack() { const h = S.hist || []; let p = h.pop(); while (p && (p === S.view || !$('#v-' + p))) p = h.pop(); go(p || 'home', true); }
+function render() { applyLook(); if (S.view === 'chat') renderChatSum(); else if (S.view === 'home') renderHome(); else if (S.view === 'today') renderToday(); else if (S.view === 'foods') renderFoods(); else if (S.view === 'stats') renderStats(); else if (S.view === 'body') renderBody(); else if (S.view === 'meal') renderMeal();
   else if (S.view === 'set' && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('#v-set'))) renderSet(); checkBadges(); }
-$('#tabs').onclick = e => { const b = e.target.closest('[data-v]'); if (b) go(b.dataset.v); };
+document.addEventListener('click', e => { if (e.target.closest('[data-back]')) goBack(); });
+for (const b of $$('[data-back]')) b.innerHTML = ICON.back;
 $('#t-add').onclick = () => sheetAdd('search');
-$('#ask-ai').onclick = () => go('chat');
-$('#h-bell').onclick = sheetBell;
+$('#h-menu').onclick = sheetMenu;
 $('#h-av').onclick = () => go('body');
-$('#h-eye').onclick = () => { S.settings.hideKcal = !hidden(); saveSettings(); render(); };
-$('#h-type').classList.add('hidden'); $('#h-type').onclick = () => { return; const k = todayKey(), d = ensureDay(k); d.type = dayType(k) === 'workout' ? 'rest' : 'workout'; saveDay(k); render(); toast(d.type === 'workout' ? 'Workout day' : 'Rest day'); };
-$('#hacts').onclick = e => { const b = e.target.closest('[data-ha]'); if (!b) return; const a = b.dataset.ha;
-  if (a === 'snap') { go('chat'); startSnap(); } else if (a === 'add') sheetAdd('search'); else if (a === 'weight') sheetWeight(); else if (a === 'ideas') { go('chat'); me('suggest'); } };
+$('#h-mbar').onclick = () => { S.sel = todayKey(); go('today'); };
+$('#h-meals').onclick = e => { const b = e.target.closest('[data-meal]'); if (b) openMeal({ mode: 'meal', k: todayKey(), meal: b.dataset.meal }); };
+$('#h-upc').onclick = () => { const m = $('#h-upc').dataset.upc; S.sel = todayKey(); sheetAdd('search', m || defMeal()); };
+$('#bb-in').onclick = () => { const from = S.view; go('chat'); const i = $('#c-in'); i.placeholder = from === 'stats' ? 'Ask about your week…' : 'I ate…'; i.focus(); };
+$('#bb-sw').onclick = () => go(S.view === 'stats' ? 'home' : 'stats');
+$('#bb-plus').onclick = sheetPlus;
 $('#tiles').onclick = e => { const b = e.target.closest('[data-tl]'); if (!b) return; const a = b.dataset.tl;
   if (a === 'bank') sheetBank(); else if (a === 'protein') { go('chat'); me('suggest'); } else if (a === 'shop') sheetShop(); else if (a === 'streak') sheetStreak();
   else if (a === 'goal') { if (!(+prof().goalKg)) sheetGoal(); else { go('body'); const g = $('#goal-card'); if (g && g.scrollIntoView) g.scrollIntoView({ block: 'center' }); } } };
-$('#hm-log').onclick = e => { if (e.target.closest('#hm-more')) { go('today'); return; } const b = e.target.closest('[data-e]'); if (!b) return; const en = day(todayKey()).entries.find(x => x.id === b.dataset.e); if (en) { S.sel = todayKey(); sheetEntry(en); } };
-$('#hm-all').onclick = () => go('today');
-$('#wk-t').onclick = sheetWeek;
-$('#st-badges').onclick = () => { const h = $('#bd-h'); if (h && h.scrollIntoView) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-$('#rl-all').onclick = () => { fMode = 'hist'; hDays = 30; go('foods'); };
-$('#rlog').onclick = e => { const b = e.target.closest('[data-ri]'); if (!b) return; const r = rlRows[+b.dataset.ri]; if (!r) return; S.sel = r.k; const en = day(r.k).entries.find(x => x.id === r.e.id); if (en) sheetEntry(en); };
-$('#ins').onclick = e => { const b = e.target.closest('[data-in]'); if (!b) return; const a = b.dataset.in;
-  if (a === 'w') go('body'); else if (a === 'top') { fMode = 'hist'; hDays = 30; go('foods'); } else { const c = $('#wk-card'); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
-$('#set-back').innerHTML = ICON.back; $('#f-new').innerHTML = ICON.plus; $('#wk-prev').innerHTML = ICON.left; $('#wk-next').innerHTML = ICON.right;
+$('#f-new').innerHTML = ICON.plus;
 $('#s-ic1').innerHTML = ICON.search; $('#i-dl').innerHTML = ICON.dl; $('#i-csv').innerHTML = ICON.csv; $('#i-up').innerHTML = ICON.up;
-$('#set-back').onclick = () => go(S.prev && S.prev !== 'set' ? S.prev : 'home');
 $('#strip').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; S.sel = b.dataset.k; render(); };
 $('#daytype').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = ensureDay(S.sel); if (d.type === b.dataset.t) return; d.type = b.dataset.t; saveDay(S.sel); render(); };
 $('#streak').onclick = sheetStreak; $('#st-fire').onclick = sheetStreak;
@@ -1164,7 +1304,6 @@ $('#h-more').onclick = () => { hDays += 30; renderHist(); };
 $('#f-new').onclick = () => sheetFood(null);
 $('#f-q').oninput = renderFoods;
 $('#foods').onclick = e => { const b = e.target.closest('[data-f]'); if (b) sheetQty(S.foods.find(f => f.id === b.dataset.f)); };
-$('#wk-prev').onclick = () => { wkOff--; renderStats(); }; $('#wk-next').onclick = () => { if (wkOff < 0) { wkOff++; renderStats(); } };
 $('#w-date').onchange = renderBody;
 $('#w-m').onclick = () => { const i = $('#w-kg'); i.value = (Math.max(20, (parseFloat(i.value) || parseFloat(i.placeholder) || 75) - 0.1)).toFixed(1); };
 $('#w-p').onclick = () => { const i = $('#w-kg'); i.value = ((parseFloat(i.value) || parseFloat(i.placeholder) || 75) + 0.1).toFixed(1); };
@@ -1318,5 +1457,5 @@ if (lockGet()) lockShow(false);
 bioCheck().then(() => { renderLockSet(); const L = lockGet(); if (locked && L) { $('#lk-pad').innerHTML = padHTML(!!(L.cred && bioOk)); if (L.cred && bioOk) lkBio(true); } });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-window.__nutrio = { lockGet, lockShow, lockHide, lkKey, pinHash, isLocked: () => locked, lkAway, lkBack, setAway: t => { hiddenAt = t; }, setBio: v => { bioOk = v; }, S, render, sheetWeight, sheetBell, quickWater, emo, renderHome, parseBackup, applyBackup, go, sheetAdd, sheetStreak, me, handle, parseFood, bank, chat: () => chat, snapResult, snapErr, askGemini, sheetShop, sheetBank, addWater, waterStreak, runAct };
+window.__nutrio = { lockGet, lockShow, lockHide, lkKey, pinHash, isLocked: () => locked, lkAway, lkBack, setAway: t => { hiddenAt = t; }, setBio: v => { bioOk = v; }, S, render, sheetWeight, sheetBell, quickWater, emo, renderHome, parseBackup, applyBackup, go, sheetAdd, sheetStreak, me, handle, parseFood, bank, chat: () => chat, snapResult, snapErr, askGemini, sheetShop, sheetBank, addWater, waterStreak, runAct, art, artKey, ART, openMeal, goBack, sheetMenu, sheetPlus, renderStats, coachNote, upcomingSlot, weekMsg, setPeriod: (m, o) => { pMode = m; pOff = o || 0; } };
 })();
