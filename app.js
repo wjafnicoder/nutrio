@@ -1,7 +1,7 @@
 /* Nutrio PWA. Plain JS, no build step, data kept on this device. */
 'use strict';
 (() => {
-const VERSION = '2.2.1';
+const VERSION = '2.3.0';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n0 = v => Math.round(+v || 0), n1 = v => Math.round((+v || 0) * 10) / 10;
@@ -18,6 +18,8 @@ const isKey = k => typeof k === 'string' && /^\d{4}-\d\d-\d\d$/.test(k);
 /* ---------- icons ---------- */
 const sv = (d, o = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" ${o}>${d}</svg>`;
 const ICON = {
+  face: sv('<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5c1.4 1.2 3.6 1.2 5 0"/>'),
+  back: sv('<path d="M20 12H8M12.5 7.5 8 12l4.5 4.5"/><path d="M4 7v10"/>'),
   home: sv('<path d="M4 11l8-6.5 8 6.5v8a1.5 1.5 0 01-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 014 19z"/>'),
   bell: sv('<path d="M6 10a6 6 0 0112 0c0 4.6 1.8 6.2 1.8 6.2H4.2S6 14.6 6 10zM10 19.5a2.2 2.2 0 004 0"/>'),
   eye: sv('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'),
@@ -387,9 +389,9 @@ function renderNext() {
   const list = pool.slice((nxPage % pages) * 8, (nxPage % pages) * 8 + 8); nxShown = list;
   $('#nx-sub').textContent = R <= 50 ? 'you hit your calories' : P <= 0 ? 'protein done' : `for ${nxSlotName()}`;
   $('#nx-h').innerHTML = `<span>Ideas that fit: ${P > 0 ? `<b class="num">${P} g</b> protein` : '<b>protein hit</b>'} · <b class="num">${fmt(Math.abs(R))}</b> kcal ${R >= 0 ? 'left' : 'over'}</span>`;
-  const shop = `<button class="sug" data-shop="1" style="--pc:#fff0e3"><span class="tg">Eating out</span><span class="nm">Mamak, mixed rice or a stall?</span><span class="sv">Dishes that fit what's left</span><span class="art" aria-hidden="true">🍛</span><span class="ft"><span>4 places</span><em>See dishes${ICON.right}</em></span></button>`;
-  $('#nx').innerHTML = (list.length ? list.map((x, i) => `<button class="sug" data-nx="${i}" style="--pc:${PASTEL[i % PASTEL.length]}" aria-label="Add ${esc(x.name)}"><span class="tg ${x.mine ? 'mine' : ''}">${x.mine ? 'My food' : x.p * 4 / Math.max(x.kcal, 40) > 0.35 ? 'High protein' : 'Fits today'}</span><span class="nm">${esc(x.name)}</span><span class="sv">${esc(x.serving)} · P ${n0(x.p)} g</span><span class="art" aria-hidden="true">${emo(x)}</span><span class="ft"><span><b class="num">${fmt(x.kcal)}</b> kcal</span><em>Add${ICON.plus}</em></span></button>`).join('')
-    : `<div class="sug" style="--pc:var(--c1)"><span class="tg">For you</span><span class="nm">Nothing in the list fits what's left</span><span class="sv">Tap Add food to key it in</span></div>`) + shop;
+  const shop = `<button class="sug" data-shop="1" style="--pc:#fff0e3"><span class="top"><span class="tx"><span class="tg">Eating out</span><span class="nm">Mamak, mixed rice or a stall?</span></span><span class="art" aria-hidden="true">🍛</span></span><span class="sv">Dishes that fit what's left</span><span class="ft"><span>4 places</span><em>See dishes${ICON.right}</em></span></button>`;
+  $('#nx').innerHTML = (list.length ? list.map((x, i) => `<button class="sug" data-nx="${i}" style="--pc:${PASTEL[i % PASTEL.length]}" aria-label="Add ${esc(x.name)}"><span class="top"><span class="tx"><span class="tg ${x.mine ? 'mine' : ''}">${x.mine ? 'My food' : x.p * 4 / Math.max(x.kcal, 40) > 0.35 ? 'High protein' : 'Fits today'}</span><span class="nm">${esc(x.name)}</span></span><span class="art" aria-hidden="true">${emo(x)}</span></span><span class="sv">${esc(x.serving)} · P ${n0(x.p)} g</span><span class="ft"><span><b class="num">${fmt(x.kcal)}</b> kcal</span><em>Add${ICON.plus}</em></span></button>`).join('')
+    : `<div class="sug" style="--pc:var(--c1)"><span class="top"><span class="tx"><span class="tg">For you</span><span class="nm">Nothing in the list fits what's left</span></span></span><span class="sv">Tap Add food to key it in</span></div>`) + shop;
 }
 $('#nx-more').onclick = () => { nxPage++; renderNext(); $('#nx').scrollLeft = 0; };
 $('#nx').onclick = e => {
@@ -666,7 +668,7 @@ function renderSet() {
     $(el + '-c').textContent = `Carbs fill the rest: ${carbsOf(t)} g`; }
   $('#bk-last').textContent = 'last ' + ago(S.settings.lastBackup);
   $('#install').innerHTML = standalone() ? '' : `<div class="card" style="margin-top:4px"><b class="d" style="font-size:18px">Put Nutrio on your home screen</b><ol class="steps"><li>Open this page in Safari.</li><li>Tap Share, then Add to Home Screen.</li><li>Tap Add. Nutrio opens full screen with its own icon.</li></ol><p class="note" style="margin:8px 0 0">Data in Safari and data in the home screen app are kept apart on iPhone, so import your backup inside the home screen app.</p></div>`;
-  $('#ver').textContent = VERSION; $('#bk-on').checked = bankOn(); $('#bk-day').value = String(bankDay()); $('#wt-goal').value = wGoalW(); gStatus();
+  $('#ver').textContent = VERSION; $('#bk-on').checked = bankOn(); $('#bk-day').value = String(bankDay()); $('#wt-goal').value = wGoalW(); gStatus(); renderLockSet();
 }
 
 /* ---------- sheet ---------- */
@@ -1202,10 +1204,130 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) tick
 setInterval(tick, 60000);
 
 /* ---------- boot ---------- */
+/* ---------- app lock (PIN + Face ID) ---------- */
+// A gate against someone holding the unlocked phone. Data itself is not encrypted.
+const LK = 'nutrio-lock', LK_AWAY = 60000;
+const lockGet = () => { try { const v = JSON.parse(localStorage.getItem(LK) || 'null'); return v && v.hash && v.salt && v.len >= 4 && v.len <= 6 ? v : null; } catch (e) { return null; } };
+const lockPut = v => { try { v ? localStorage.setItem(LK, JSON.stringify(v)) : localStorage.removeItem(LK); } catch (e) {} };
+const b64u = buf => { let s = ''; for (const b of new Uint8Array(buf)) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), ch => ch.charCodeAt(0));
+const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+async function pinHash(pin, salt) { return b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pin))); }
+async function pinCheck(pin) {
+  const L = lockGet(); if (!L) return true; const okp = (await pinHash(pin, L.salt)) === L.hash;
+  if (okp) { L.fails = 0; L.until = 0; } else { L.fails = (L.fails || 0) + 1; if (L.fails >= 5) L.until = Date.now() + Math.min(300000, 30000 * 2 ** (L.fails - 5)); }
+  lockPut(L); return okp;
+}
+const waitLeft = () => { const L = lockGet(); return L && L.until > Date.now() ? Math.ceil((L.until - Date.now()) / 1000) : 0; };
+let bioOk = false, locked = false, lkBuf = '', hiddenAt = 0, bioBusy = false;
+async function bioCheck() {
+  try { bioOk = location.protocol === 'https:' && !!(window.PublicKeyCredential && navigator.credentials && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); }
+  catch (e) { bioOk = false; } return bioOk;
+}
+async function bioEnroll() {
+  const cred = await navigator.credentials.create({ publicKey: { challenge: rnd(32), rp: { name: 'Nutrio', id: location.hostname }, user: { id: rnd(16), name: 'Nutrio app lock', displayName: 'Nutrio app lock' },
+    pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000, attestation: 'none' } });
+  if (!cred || !cred.rawId) throw new Error('no credential'); return b64u(cred.rawId);
+}
+async function bioVerify(id) {
+  const a = await navigator.credentials.get({ publicKey: { challenge: rnd(32), rpId: location.hostname, allowCredentials: [{ type: 'public-key', id: unb64u(id), transports: ['internal'] }], userVerification: 'required', timeout: 60000 } });
+  if (!a || b64u(a.rawId) !== id) return false; const ad = a.response && a.response.authenticatorData;
+  return !!ad && (new Uint8Array(ad)[32] & 4) === 4; // UV flag: Face ID / passcode was checked on the device
+}
+const padHTML = bio => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-k="${n}">${n}</button>`).join('') +
+  `<button type="button" class="nb${bio ? '' : ' hide'}" data-k="bio" aria-label="Unlock with Face ID">${ICON.face}</button><button type="button" data-k="0">0</button><button type="button" class="nb" data-k="del" aria-label="Delete">${ICON.back}</button>`;
+const dotsHTML = (n, f) => Array.from({ length: n }, (_, i) => `<i class="${i < f ? 'on' : ''}"></i>`).join('');
+function lkMsg(t) { $('#lk-msg').textContent = t; }
+function lkDots() { const L = lockGet(); $('#lk-dots').innerHTML = dotsHTML(L ? L.len : 4, lkBuf.length); }
+function lkShake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} }
+function lockShow(auto) {
+  const L = lockGet(); if (!L) return; locked = true; lkBuf = ''; const el = $('#lock');
+  el.classList.remove('hidden', 'cover'); el.setAttribute('aria-hidden', 'false'); document.body.classList.add('locked');
+  $('#lk-main').classList.remove('hidden'); $('#lk-forgot').classList.add('hidden'); $('#lk-cf').value = ''; $('#lk-wipe').disabled = true;
+  const w = waitLeft(); lkMsg(w ? `Too many tries. Wait ${w} s.` : ''); $('#lk-pad').innerHTML = padHTML(!!(L.cred && bioOk)); lkDots();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  if (auto && L.cred && bioOk) setTimeout(() => lkBio(true), 400);
+}
+function lockHide() { locked = false; lkBuf = ''; const el = $('#lock'); el.classList.add('hidden'); el.classList.remove('cover'); el.setAttribute('aria-hidden', 'true'); document.body.classList.remove('locked'); }
+async function lkBio(quiet) {
+  const L = lockGet(); if (!L || !L.cred || !bioOk || bioBusy || !locked) return; bioBusy = true;
+  try { if (await bioVerify(L.cred)) { L.fails = 0; L.until = 0; lockPut(L); lockHide(); } else if (!quiet) lkMsg("Face ID didn't match. Use your PIN."); }
+  catch (e) { if (!quiet) lkMsg("Face ID didn't work. Use your PIN."); }
+  finally { bioBusy = false; }
+}
+async function lkKey(k) {
+  if (!locked) return; if (k === 'bio') return lkBio(false); if (k === 'del') { lkBuf = lkBuf.slice(0, -1); lkDots(); return; }
+  const L = lockGet(); if (!L) return lockHide(); const w = waitLeft(); if (w) { lkMsg(`Too many tries. Wait ${w} s.`); return; }
+  if (lkBuf.length >= L.len) return; lkBuf += k; lkDots(); if (lkBuf.length < L.len) return;
+  const pin = lkBuf; if (await pinCheck(pin)) { lockHide(); return; }
+  lkBuf = ''; lkDots(); lkShake($('#lk-dots')); const w2 = waitLeft(); lkMsg(w2 ? `Too many tries. Wait ${w2} s.` : 'Wrong PIN. Try again.');
+}
+function lockWipe() {
+  for (const k of ['nutrio-pwa-v1', 'nutrio-chat-v1', 'nutrio-gemini-key', LK]) { try { localStorage.removeItem(k); } catch (e) {} }
+  location.reload();
+}
+$('#lk-pad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) lkKey(b.dataset.k); });
+document.addEventListener('keydown', e => { if (!locked || $('#lk-main').classList.contains('hidden')) return; if (/^[0-9]$/.test(e.key)) { e.preventDefault(); lkKey(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); lkKey('del'); } });
+$('#lk-forgot-b').onclick = () => { $('#lk-main').classList.add('hidden'); $('#lk-forgot').classList.remove('hidden'); };
+$('#lk-cancel').onclick = () => { $('#lk-forgot').classList.add('hidden'); $('#lk-main').classList.remove('hidden'); };
+$('#lk-cf').oninput = () => { $('#lk-wipe').disabled = $('#lk-cf').value.trim().toUpperCase() !== 'RESET'; };
+$('#lk-wipe').onclick = () => { if ($('#lk-cf').value.trim().toUpperCase() === 'RESET') lockWipe(); };
+function lkAway() { if (!lockGet()) return; hiddenAt = Date.now(); if (!locked) { const el = $('#lock'); el.classList.remove('hidden'); el.classList.add('cover'); } }
+function lkBack() { if (!lockGet()) { lockHide(); return; } if (locked) return; if (hiddenAt && Date.now() - hiddenAt >= LK_AWAY) lockShow(true); else lockHide(); hiddenAt = 0; }
+document.addEventListener('visibilitychange', () => document.hidden ? lkAway() : lkBack());
+window.addEventListener('pagehide', lkAway); window.addEventListener('pageshow', e => { if (e.persisted) lkBack(); });
+
+/* PIN entry in a sheet: setting, confirming or checking the PIN from Settings */
+function sheetPin(o) {
+  // o: { title, sub, len (fixed) or 0 for 4 to 6 digits, onPin(pin) -> Promise<true | string>, onCancel }
+  let buf = '', done = false; const fixed = o.len || 0;
+  openSheet(head(o.title) + `<div class="pin-sh"><p class="lk-m" id="ps-m">${o.sub || ''}</p><div class="lk-dots" id="ps-d"></div><div class="pad" id="ps-pad">${padHTML(false)}</div>
+    ${fixed ? '' : '<button class="btn pri" id="ps-next" style="width:100%;margin-top:18px" disabled>Next</button>'}</div>`, () => {
+    const dots = () => { $('#ps-d').innerHTML = dotsHTML(fixed || Math.max(4, buf.length), buf.length); if (!fixed) $('#ps-next').disabled = buf.length < 4; };
+    const submit = async () => { const pin = buf; buf = ''; const r = await o.onPin(pin); if (r === true) { done = true; return; } dots(); lkShake($('#ps-d')); const m = $('#ps-m'); m.textContent = r || 'Try again.'; m.classList.add('err'); };
+    $('#ps-pad').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k;
+      if (k === 'del') buf = buf.slice(0, -1); else if (/^[0-9]$/.test(k) && buf.length < (fixed || 6)) buf += k; else return;
+      dots(); if (fixed && buf.length === fixed) submit(); };
+    if (!fixed) $('#ps-next').onclick = () => { if (buf.length >= 4) submit(); };
+    dots(); onClose = () => { if (!done && o.onCancel) o.onCancel(); };
+  });
+}
+function pinVerifySheet(title, then) {
+  const L = lockGet(); if (!L) return then();
+  sheetPin({ title, sub: 'Enter your current PIN', len: L.len, onPin: async pin => { const w = waitLeft(); if (w) return `Too many tries. Wait ${w} s.`; if (await pinCheck(pin)) { then(); return true; } const w2 = waitLeft(); return w2 ? `Too many tries. Wait ${w2} s.` : 'Wrong PIN. Try again.'; }, onCancel: renderLockSet });
+}
+function pinNewSheet(keep, after) {
+  sheetPin({ title: 'Set a PIN', sub: 'Pick 4 to 6 digits', len: 0, onCancel: renderLockSet, onPin: async first => {
+    setTimeout(() => sheetPin({ title: 'Confirm your PIN', sub: 'Type the same PIN again', len: first.length, onCancel: renderLockSet, onPin: async again => {
+      if (again !== first) return "That didn't match. Try again.";
+      const salt = b64u(rnd(16)), old = keep ? lockGet() : null;
+      lockPut({ v: 1, salt, hash: await pinHash(first, salt), len: first.length, cred: old && old.cred || null, fails: 0, until: 0 });
+      closeSheet(); renderLockSet(); after && after(); return true; } }), 0);
+    return true; } });
+}
+async function bioTurnOn() {
+  const L = lockGet(); if (!L) return;
+  try { L.cred = await bioEnroll(); lockPut(L); toast('Face ID is on'); }
+  catch (e) { toast(e && e.name === 'NotAllowedError' ? 'Face ID was cancelled' : "Face ID couldn't be set up here"); }
+  renderLockSet();
+}
+function renderLockSet() {
+  const L = lockGet(); $('#lk-on').checked = !!L; $('#lk-more').classList.toggle('hidden', !L);
+  $('#lk-biorow').classList.toggle('hidden', !bioOk); $('#lk-bioon').checked = !!(L && L.cred);
+}
+$('#lk-on').onchange = e => {
+  if (e.target.checked) pinNewSheet(false, () => { toast('App lock is on'); if (bioOk) setTimeout(() => openSheet(head('Use Face ID too?', 'Not now') + `<p class="note" style="margin-top:0">Unlock Nutrio with Face ID. Your PIN still works if Face ID fails.</p><div class="sh-acts"><button class="btn pri" id="fb-yes">${ICON.face}Turn on Face ID</button></div>`, () => { $('#fb-yes').onclick = () => { closeSheet(); bioTurnOn(); }; }), 350); });
+  else pinVerifySheet('Turn off app lock', () => { lockPut(null); closeSheet(); renderLockSet(); toast('App lock is off'); });
+};
+$('#lk-bioon').onchange = e => { const L = lockGet(); if (!L) return renderLockSet(); if (e.target.checked) bioTurnOn(); else { L.cred = null; lockPut(L); renderLockSet(); toast('Face ID is off. Your PIN still works.'); } };
+$('#lk-chg').onclick = () => pinVerifySheet('Change PIN', () => setTimeout(() => pinNewSheet(true, () => toast('PIN changed')), 0));
+$('#lk-now').onclick = () => lockShow(false);
 load(); chatLoad(); try { localStorage.removeItem('nutrio-look'); } catch (e) {} applyLook(); fillRates(0.5);
 if (!chat.length) push({ who: 'bot', text: "Hi! I'm Nutrio. Type what you ate, like **nasi lemak telur + teh o ais**, and I'll count it right away.\nYou can also type **weight 74.6**, **workout today** or **1 glass of water**. Tap the camera to snap a meal or a menu.", acts: [{ l: 'What else can you do?', a: 'say', d: 'help' }] });
 go('home');
+if (lockGet()) lockShow(false);
+bioCheck().then(() => { renderLockSet(); const L = lockGet(); if (locked && L) { $('#lk-pad').innerHTML = padHTML(!!(L.cred && bioOk)); if (L.cred && bioOk) lkBio(true); } });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-window.__nutrio = { S, render, sheetWeight, sheetBell, quickWater, emo, renderHome, parseBackup, applyBackup, go, sheetAdd, sheetStreak, me, handle, parseFood, bank, chat: () => chat, snapResult, snapErr, askGemini, sheetShop, sheetBank, addWater, waterStreak, runAct };
+window.__nutrio = { lockGet, lockShow, lockHide, lkKey, pinHash, isLocked: () => locked, lkAway, lkBack, setAway: t => { hiddenAt = t; }, setBio: v => { bioOk = v; }, S, render, sheetWeight, sheetBell, quickWater, emo, renderHome, parseBackup, applyBackup, go, sheetAdd, sheetStreak, me, handle, parseFood, bank, chat: () => chat, snapResult, snapErr, askGemini, sheetShop, sheetBank, addWater, waterStreak, runAct };
 })();

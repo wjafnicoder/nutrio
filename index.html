@@ -186,6 +186,15 @@
   </div>
   <h2>Water</h2>
   <div class="card"><div class="f"><label for="wt-goal">Daily water goal (glasses)</label><input id="wt-goal" type="number" inputmode="numeric" min="1" max="20"></div></div>
+  <h2>App lock</h2>
+  <div class="card" id="lk-card">
+    <label class="toggle" style="margin:0"><span>Lock Nutrio with a PIN</span><input type="checkbox" id="lk-on"></label>
+    <div id="lk-more" class="hidden">
+      <label class="toggle" style="margin-top:12px" id="lk-biorow"><span>Unlock with Face ID</span><input type="checkbox" id="lk-bioon"></label>
+      <div class="row" style="margin-top:12px"><button class="btn soft sm" id="lk-chg">Change PIN</button><button class="btn ghost sm" id="lk-now">Lock now</button></div>
+    </div>
+    <p class="note" id="lk-note">Nutrio asks for your PIN when you open it and when you come back after a minute away. It stops someone who picks up your unlocked phone. It doesn't encrypt your data.</p>
+  </div>
   <h2>Backup <small id="bk-last"></small></h2>
   <div class="list">
     <button class="item" id="x-json"><span class="ic" id="i-dl"></span><span class="tx"><span class="nm">Export backup</span><span class="mt">Everything, as a .json file</span></span></button>
@@ -215,5 +224,25 @@
 <input type="file" id="snapf" accept="image/*" class="hidden">
 <input type="file" id="impf" accept="application/json,.json,text/plain" class="hidden">
 <script src="app.js"></script>
+<div class="lock hidden" id="lock" aria-hidden="true">
+  <div class="lk-in">
+    <img class="lk-logo" src="icon-180.png" alt="">
+    <div id="lk-main">
+      <h2 class="lk-t">Enter your PIN</h2>
+      <p class="lk-m" id="lk-msg" role="status"></p>
+      <div class="lk-dots" id="lk-dots"></div>
+      <div class="pad" id="lk-pad"></div>
+      <button class="lk-link" id="lk-forgot-b">Forgot PIN?</button>
+    </div>
+    <div id="lk-forgot" class="hidden">
+      <h2 class="lk-t">Forgot your PIN?</h2>
+      <p class="lk-p">The only way in is to reset Nutrio. That erases everything on this phone: your meals, weight, foods, chat and Gemini key.</p>
+      <p class="lk-p">If you exported a backup before, you can import it after the reset.</p>
+      <div class="f"><label for="lk-cf">Type RESET to confirm</label><input id="lk-cf" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+      <button class="btn lk-wipe" id="lk-wipe" disabled>Erase everything</button>
+      <button class="lk-link" id="lk-cancel">Back to PIN</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
