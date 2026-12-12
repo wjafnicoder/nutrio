@@ -1,7 +1,8 @@
 /* Nutrio PWA. Plain JS, no build step, data kept on this device. */
 'use strict';
+window.__nutrioV = '2.4.1';
 (() => {
-const VERSION = '2.4.0';
+const VERSION = '2.4.1';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n0 = v => Math.round(+v || 0), n1 = v => Math.round((+v || 0) * 10) / 10;
