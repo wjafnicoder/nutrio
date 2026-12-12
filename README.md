@@ -19,6 +19,14 @@ Repo public tunjuk kod app je. Data makan dan berat kau tak pernah masuk GitHub.
 - Nav bawah: Home, Insights (carta minggu dan log terkini), Log (hari demi hari), Body, Settings.
 - Nama kau untuk avatar: Body > Your profile.
 
+## Kunci app (PIN + Face ID)
+
+- Settings > App lock > Lock Nutrio with a PIN. Pilih PIN 4 hingga 6 digit.
+- Lepas tu boleh hidupkan Unlock with Face ID. PIN tetap boleh guna kalau Face ID gagal.
+- App minta PIN bila dibuka, dan bila kau balik selepas lebih seminit.
+- Ni cuma halang orang yang pegang phone kau masa tak berkunci. Data tak di-encrypt.
+- Lupa PIN: satu-satunya cara ialah reset app (taip RESET), dan semua data dalam phone hilang. Jadi Export backup selalu.
+
 ## Guna chat
 
 Tekan Ask Nutrio AI. App dalam English, tapi kau boleh taip dalam BM atau English:
