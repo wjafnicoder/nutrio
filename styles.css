@@ -567,3 +567,6 @@ body.locked{overflow:hidden}
 .sug .sv{display:block;padding-right:0;margin-top:2px}
 .sug .art{position:static;flex:0 0 46px;width:46px;height:46px;font-size:24px;margin:-2px -2px 0 0}
 .tl:not(.wide):not(.tall) small{padding-right:48px}
+
+/* v2.3.1 food-only: no rest/workout chip */
+.hc-top .eye{margin-left:auto}

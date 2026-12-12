@@ -1,7 +1,7 @@
 /* Nutrio PWA. Plain JS, no build step, data kept on this device. */
 'use strict';
 (() => {
-const VERSION = '2.3.1';
+const VERSION = '2.3.2';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n0 = v => Math.round(+v || 0), n1 = v => Math.round((+v || 0) * 10) / 10;
@@ -94,7 +94,7 @@ const carbsOf = t => Math.max(0, Math.round((t.kcal - t.p * 4 - t.f * 9) / 4));
 const day = k => S.days[k] || { kind: 'day', date: k, type: null, entries: [] };
 const ensureDay = k => S.days[k] || (S.days[k] = { kind: 'day', date: k, type: null, entries: [] });
 const dayType = k => { const d = S.days[k]; return d && d.type ? d.type : 'rest'; };
-const isSingle = () => S.settings.split !== true;
+const isSingle = () => true; // rest/workout targets removed in v2.3.1; old split data stays in storage
 const r50 = v => Math.round(v / 50) * 50;
 const singleT = () => { const T = S.settings.targets; if (T.single) return T.single; const r = T.rest || DEF.rest, w = T.workout || DEF.workout; return { kcal: r50((3 * r.kcal + 4 * w.kcal) / 7), p: r.p, f: r.f }; };
 const tgt = k => { const t = isSingle() ? singleT() : (S.settings.targets[dayType(k)] || DEF.rest); return { ...t, c: carbsOf(t) }; };
@@ -206,8 +206,6 @@ const BADGES = [
  ['h7','Hydrated','Hit your water goal 7 days in a row',s=>s.hBest,7,'carb',ICON.drop],['h30','Water habit','Water goal 30 days in a row',s=>s.hBest,30,'carb',ICON.drop],
  ['w7','Weigh-in habit','7 weigh-ins',s=>s.wi,7,'carb',ICON.scale],['l1','First kilo','Down 1 kg on your average',s=>s.lost,1,'carb',ICON.medal],
  ['l3','Three down','Down 3 kg on your average',s=>s.lost,3,'carb',ICON.medal],['l5','Big five','Down 5 kg on your average',s=>s.lost,5,'carb',ICON.medal],
- ['ww1','Full week','Hit your workout goal for a week',s=>s.wBest,1,'lab',ICON.dumb],['ww4','Iron month','Workout goal 4 weeks in a row',s=>s.wBest,4,'lab',ICON.dumb],
- ['ww8','Gym regular','Workout goal 8 weeks in a row',s=>s.wBest,8,'lab',ICON.dumb],['wo25','Sweat 25','Log 25 workout days',s=>s.wTot,25,'lab',ICON.dumb],
 ];
 function earned() { const st = stats(), seen = Array.isArray(S.settings.badges) ? S.settings.badges : []; return BADGES.map(b => { const v = b[3](st); return { b, v, ok: v >= b[4] || seen.includes(b[0]) }; }).filter(x => !x.b[7] || x.ok); }
 let bdBusy = false;
@@ -300,7 +298,6 @@ function bellItems() { const t = todayKey(), h = new Date().getHours(), st = S.s
   if (sk && !counts(t) && h >= 17) out.push({ ic: ICON.flame, t: `Keep your ${sk}-day streak`, m: 'Log 2 meals today so it keeps going.', a: 'add' });
   if (h >= 14 && w < g / 2) out.push({ ic: ICON.drop, t: 'Water is behind', m: `${w} of ${g} glasses so far today.`, a: 'water' });
   if (h >= 18 && tg.p - s.p > 30) out.push({ ic: ICON.dumb, t: `${n0(tg.p - s.p)} g protein to go`, m: 'Ask Nutrio AI for a high protein idea.', a: 'suggest' });
-  const W = wStreak(), dow = parseKey(t).getDay(); if ((dow === 0 || dow === 6) && W.cur < W.g) out.push({ ic: ICON.dumb, t: `${W.g - W.cur} workout${W.g - W.cur === 1 ? '' : 's'} left this week`, m: 'Mark workout days on the Log tab.', a: 'log' });
   return out; }
 function sheetBell() { const it = bellItems();
   openSheet(head('Updates', 'Close') + `<div class="list bellsh">${it.length ? it.map((x, i) => `<button class="item" data-bi="${i}"><span class="ic">${x.ic}</span><span class="tx"><span class="nm">${esc(x.t)}</span><span class="mt">${esc(x.m)}</span></span><span class="chev" style="color:var(--mute)">${ICON.right}</span></button>`).join('') : `<div class="empty">All caught up. Nothing needs you right now.</div>`}</div>`, () => {
@@ -344,8 +341,8 @@ function renderToday() {
   if (lastOk === false && okT && st > 1) setTimeout(() => toast(`${st} day streak! Keep it up`), 1300);
   lastSt = st; lastOk = okT;
   ch.className = 'chip fl ' + (st === 0 ? 'cold' : okT ? 'lit' : 'risk') + (Date.now() < popUntil ? ' pop' : '');
-  ch.innerHTML = `<span class="fx">${ICON.flame}</span><b class="num">${st}</b><span class="sep"></span><span class="wk">${ICON.dumb}</span><b class="num">${W.cur}/${W.g}</b><span class="sep"></span><span class="wa">${ICON.drop}</span><b class="num">${waterStreak()}</b>`;
-  ch.setAttribute('aria-label', `Logging streak ${st} days. Workouts this week ${W.cur} of ${W.g}. Water streak ${waterStreak()} days. Open streaks`);
+  ch.innerHTML = `<span class="fx">${ICON.flame}</span><b class="num">${st}</b><span class="sep"></span><span class="wa">${ICON.drop}</span><b class="num">${waterStreak()}</b>`;
+  ch.setAttribute('aria-label', `Logging streak ${st} days. Water streak ${waterStreak()} days. Open streaks`);
   renderDaySum(k); renderBank(k); renderWater(k);
   const y = S.days[addDays(k, -1)], cp = $('#b-copy');
   cp.classList.toggle('hidden', !(!d.entries.length && y && y.entries.length));
@@ -421,7 +418,7 @@ function renderWeek() {
    <div class="tile"><span style="color:var(--accT)">Avg calories</span><b class="num">${w.n ? fmt(w.kcal) : '–'}</b><small>target ${fmt(w.tk)} kcal</small></div>
    <div class="tile"><span style="color:var(--pro)">Avg protein</span><b class="num" style="color:${pc}">${w.n ? n0(w.p) + ' g' : '–'}</b><small>target ${n0(w.tp)} g</small></div>
    <div class="tile"><span style="color:var(--carb)">On target</span><b class="num">${w.onT}/${w.n}</b><small>days in your kcal range</small></div>
-   <div class="tile"><span style="color:var(--lab)">Workouts</span><b class="num">${w.wo}/${w.g}</b><small>${w.wo >= w.g ? 'weekly goal hit' : 'your weekly goal'}</small></div>
+   <div class="tile"><span style="color:var(--lab)">Days logged</span><b class="num">${w.n}/7</b><small>days with meals</small></div>
    <div class="tile" style="grid-column:1/-1"><span style="color:var(--mute)">Weight change</span><b class="num" style="color:${cc}">${w.ch == null ? '–' : (w.ch > 0 ? '+' : '') + w.ch.toFixed(1) + ' kg'}</b><small>7-day average vs the week before</small></div>
   </div><div class="wsa"><button class="btn soft" id="ws-more">See stats</button><button class="btn pri" id="ws-ok">Got it</button></div></div>`;
   $('#ws-more').onclick = () => { wkOff = start === monday(t) ? 0 : -1; go('stats'); };
@@ -444,7 +441,7 @@ function sheetWeek() { const opts = [0, -1, -2, -3].map(o => { const st = addDay
 let rlRows = [];
 function renderStats() {
   const st = streak(), W = wStreak(), ok = counts(todayKey());
-  $('#st-fire').innerHTML = `<span class="fl ${st ? '' : 'off'}">${ICON.flame}</span><span><b class="num">${st}</b><div class="s">day streak${st && !ok ? ' · log today' : ''}</div></span><span class="w"><b class="num">${W.n}</b><div class="s">week workout streak</div></span>`;
+  $('#st-fire').innerHTML = `<span class="fl ${st ? '' : 'off'}">${ICON.flame}</span><span><b class="num">${st}</b><div class="s">day streak${st && !ok ? ' · log today' : ''}</div></span><span class="w"><b class="num">${waterStreak()}</b><div class="s">day water streak</div></span>`;
   const start = addDays(monday(todayKey()), wkOff * 7), days = [...Array(7)].map((_, i) => addDays(start, i)), t = todayKey();
   $('#wk-t').innerHTML = `${wkOff === 0 ? 'This week' : wkOff === -1 ? 'Last week' : `${-wkOff} weeks ago`}${ICON.down}`;
   $('#wk-r').textContent = `${fmtD(start)} – ${fmtD(days[6])}`;
@@ -473,7 +470,6 @@ function renderStats() {
   $('#wk-stats').innerHTML = [
     ['Avg calories', n ? fmt(av('kcal')) : '–', 'kcal a day logged', 'acc'], ['Days logged', `${n}/${past}`, 'days with meals', 'pro'],
     ['On target', `${onT}/${n}`, 'days in your kcal range', 'carb'], ['Protein hit', `${pHit}/${n}`, `avg ${n ? n0(av('p')) : 0} g a day`, 'fat'],
-    ['Workouts', `${wkCount(start)}/${wGoal()}`, 'workout days', 'lab'],
   ].map(([l, v, sm, c]) => `<div class="tile"><span style="color:${cv(c)}">${l}</span><b class="num">${v}</b><small>${sm}</small></div>`).join('')
   + `<div class="tile"><span style="color:var(--mute)">Weight</span><b class="num" style="color:${ch == null ? 'inherit' : ch <= 0 ? 'var(--pro)' : 'var(--fat)'}">${ch == null ? '–' : (ch > 0 ? '+' : '') + ch.toFixed(1) + ' kg'}</b><small>7-day avg vs week before</small></div>`;
   const list = earned(), got = list.filter(x => x.ok).length;
@@ -486,19 +482,15 @@ function sheetStreak() {
   const nb = nx ? BADGES.find(b => b[0] === 'st' + nx) : null;
   const msg = ok ? 'Today counts. Your streak is safe until tomorrow.' : st ? `Log today to keep your ${st}-day streak alive.` : 'Log 2 meals today to light a new streak.';
   const d14 = [...Array(14)].map((_, i) => addDays(t, i - 13)), m = monday(t), wk = [...Array(7)].map((_, i) => addDays(m, i)), left = W.g - W.cur;
-  const dot = k => `<div><i class="${counts(k) ? 'on' : ''}${k === t && !counts(k) ? ' now' : ''}">${isW(k) ? ICON.dumb : ''}</i>${esc(DOW(k))}</div>`;
+  const dot = k => `<div><i class="${counts(k) ? 'on' : ''}${k === t && !counts(k) ? ' now' : ''}"></i>${esc(DOW(k))}</div>`;
   openSheet(head('Streaks', 'Done') + `<div class="card hero2"><div class="fl ${st ? '' : 'off'}">${ICON.flame}</div><div class="n num">${st}</div><div class="lbl">day logging streak</div><p class="note" style="margin:8px 0 0;font-size:14px">${msg}</p></div>
    <div class="tiles"><div class="tile"><span style="color:var(--fat)">Best streak</span><b class="num">${s.best}</b><small>days in a row</small></div>
     <div class="tile"><span style="color:var(--mute)">Next badge</span><b class="num">${nx ? nx - st : '–'}</b><small>${nb ? `day${nx - st === 1 ? '' : 's'} to ${esc(nb[1])}` : 'You have them all'}</small>${nx ? `<div class="pbar" style="width:100%;margin-top:8px"><i style="width:${Math.round((st - pv) / (nx - pv) * 100)}%"></i></div>` : ''}</div></div>
    <div class="card" style="margin-top:10px"><b class="d">Last 14 days</b><div class="dots">${d14.map(dot).join('')}</div></div>
-   <h2>Workouts</h2>
-   <div class="card"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="hero2" style="padding:0;justify-items:start"><div class="n num" style="font-size:42px;color:var(--lab)">${W.n}</div></div><div class="lbl">week streak</div></div><div style="text-align:right"><b class="num d" style="font-size:24px">${W.cur} of ${W.g}</b><div class="lbl">workouts this week</div></div></div>
-    <div class="dots">${wk.map(k => `<div><i class="${isW(k) ? 'wk' : ''}${k > t ? ' fut' : ''}${k === t && !isW(k) ? ' now' : ''}">${isW(k) ? ICON.dumb : ''}</i>${esc(DOW(k))}</div>`).join('')}</div>
-    <p class="note" style="margin:10px 0 0">${W.ok ? 'Goal hit this week, so the week streak is safe.' : `${left} more workout${left === 1 ? '' : 's'} this week keeps the week streak going.`} Best: ${s.wBest} week${s.wBest === 1 ? '' : 's'} · ${s.wTot} workout${s.wTot === 1 ? '' : 's'} logged.</p></div>
    <h2>Water</h2>
    <div class="card"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="n num" style="font:800 42px var(--disp);color:var(--carb)">${waterStreak()}</div><div class="lbl">day${waterStreak() === 1 ? '' : 's'} in a row at ${wGoalW()} glasses</div></div><div class="note" style="margin:0;text-align:right">Best ${s.hBest} day${s.hBest === 1 ? '' : 's'}</div></div>
     <div class="dots">${d14.map(k => `<div><i class="${waterOf(k) >= wGoalW() ? 'wa' : ''}${k === t && waterOf(k) < wGoalW() ? ' now' : ''}">${waterOf(k) >= wGoalW() ? ICON.drop : ''}</i>${esc(DOW(k))}</div>`).join('')}</div></div>
-   <p class="note">A day counts when you log at least 2 meals, or half your calories. A workout week counts when you mark ${W.g} workout days from Monday to Sunday. Change that number in your profile on the Body tab.</p>
+   <p class="note">A day counts when you log at least 2 meals, or half your calories.</p>
    <div class="sh-acts"><button class="btn pri" data-x="close">Keep it going</button></div>`);
 }
 function confetti() { const box = document.createElement('div'), C = ['--acc', '--fat', '--carb', '--pro', '--lab']; box.className = 'cf'; box.setAttribute('aria-hidden', 'true');
@@ -969,7 +961,7 @@ function renderChatSum() { const el = $('#c-sum'); if (!el) return; const k = to
 /* ---------- chat: replies ---------- */
 const hello = () => { const h = new Date().getHours(); return h < 5 ? 'Up late!' : h < 12 ? 'Good morning!' : h < 18 ? 'Good afternoon!' : 'Good evening!'; };
 const pick = a => a[Math.floor(Math.random() * a.length)];
-const HELP = 'You can type things like:\n• **nasi lemak telur + teh o ais**\n• **2 roti canai, kopi o** (quantities work)\n• **burger 450kcal 25p** (your own numbers)\n• **weight 74.6** or **berat 74.6**\n• **workout today** or **rest day**\n• **2 glasses of water**\n• **left**, **suggest**, **eat out**, **bank**, **streak**\n• **same as yesterday**, **undo**\nOr tap the camera to snap a meal or a menu.';
+const HELP = 'You can type things like:\n• **nasi lemak telur + teh o ais**\n• **2 roti canai, kopi o** (quantities work)\n• **burger 450kcal 25p** (your own numbers)\n• **weight 74.6** or **berat 74.6**\n• **2 glasses of water**\n• **left**, **suggest**, **eat out**, **bank**, **streak**\n• **same as yesterday**, **undo**\nOr tap the camera to snap a meal or a menu.';
 function sumMsg() { const k = todayKey(), t = tgt(k), s = sum(day(k).entries), L = t.kcal - s.kcal, P = t.p - s.p, b = bankOn() ? bank(k) : null;
   const n = day(k).entries.length;
   return { text: `${n ? `Today so far: **${fmt(s.kcal)} / ${fmt(t.kcal)} kcal**.` : 'Nothing logged today yet.'} ${L >= 0 ? `**${fmt(L)} kcal** left` : `**${fmt(-L)} kcal** over`}, protein ${P > 0 ? `**${n0(P)} g** to go` : '**goal hit**'}.\nCarbs ${n0(s.c)}/${n0(t.c)} g · Fat ${n0(s.f)}/${n0(t.f)} g · Water ${waterOf(k)}/${wGoalW()} glasses${b ? `\nWeekly bank: **${fmt(b.bal)} kcal**${b.cover ? ` (covering ${fmt(b.cover)} kcal today)` : ''}` : ''}`,
@@ -985,7 +977,7 @@ function shopMsg(id) { const shop = SHOPS.find(s => s[0] === id);
     acts: [...top.map(x => ({ l: `${x.name} · ${fmt(x.kcal)}`, a: 'pick', d: fdOf(x) })), { l: 'See full menu', a: 'shop', d: shop[0], p: true }] }; }
 const dz = n => `${n} day${n === 1 ? '' : 's'}`;
 function streakMsg() { const st = streak(), W = wStreak(), ws = waterStreak();
-  return { text: `Log streak: **${dz(st)}**${counts(todayKey()) ? '' : ' (log today to keep it going)'}.\nWorkouts this week: **${W.cur}/${W.g}**, week streak ${W.n}.\nWater streak: **${dz(ws)}**.`, acts: [{ l: 'See streaks', a: 'streak', p: true }] }; }
+  return { text: `Log streak: **${dz(st)}**${counts(todayKey()) ? '' : ' (log today to keep it going)'}.\nWater streak: **${dz(ws)}**.`, acts: [{ l: 'See streaks', a: 'streak', p: true }] }; }
 function bankMsg() { if (!bankOn()) return { text: 'The calorie bank is off. Turn it on in Settings.', acts: [{ l: 'Open Settings', a: 'go', d: 'set' }] };
   const b = bank(); return { text: `Weekly bank: **${fmt(b.bal)} kcal**.${b.cover ? ` Today the bank covers ${fmt(b.cover)} kcal.` : ''}\nEvery day you eat under target, up to ${fmt(bankDay())} kcal is saved. Use it for weddings or eating out. The bank resets on Monday.`, acts: [{ l: 'See bank', a: 'bank', p: true }] }; }
 function cardMsg(items, meal, text) { return { text, card: { day: todayKey(), meal: meal || mealOfTime(Date.now()), items, status: 'open' } }; }
@@ -1003,8 +995,7 @@ function handle(raw) { const t = norm(raw).trim(), k = todayKey(), words = t.spl
   if (WATER_RE.test(t) || /^(\+?\d+\s*(gelas|glass|glasses|cawan)?\s*)?air(\s*\+?\d+\s*(gelas|glass|glasses|cawan)?)?$/.test(t)) {
     let n = 1; if ((m = t.match(/(\d+)/))) n = +m[1]; else for (const [w, v] of Object.entries(NUMW)) if (v >= 1 && new RegExp('(^|\\s)' + w + '(\\s|$)').test(t)) { n = v; break; }
     if (/\b(kurang|tolak|buang|minus|salah|less|remove)\b|^-/.test(t)) n = -n; return logWater(Math.max(-30, Math.min(20, n))); }
-  if (/(rest day|hari rehat|\brehat\b|off day|tak (pergi )?(gym|workout|exercise)|cuti gym|no workout)/.test(t)) return setType('rest');
-  if (/\b(workout|gym|senaman|bersenam|exercise|training|jogging|lari|run|running|futsal|badminton|berenang|swim|leg day|push day|pull day)\b/.test(t) && !/\b(makan|minum)\b/.test(t)) return setType('workout');
+  if (/(rest day|hari rehat|off day|tak (pergi )?(gym|workout|exercise)|cuti gym|no workout)/.test(t) || (/\b(workout|gym|senaman|bersenam|exercise|training|jogging|leg day|push day|pull day)\b/.test(t) && !/\b(makan|minum|ate|eat)\b/.test(t))) return bot({ text: 'Nutrio only tracks your food now, so I left that out. Tell me what you ate and I\'ll count it.', acts: [{ l: 'What can I type?', a: 'say', d: 'help' }] });
   if (/(sama (macam|mcm|cam|mcam) semalam|copy (yesterday|semalam)|same as yesterday|ulang semalam|repeat yesterday)/.test(t)) return copyMsg();
   if (/\bstreak\b/.test(t)) return bot(streakMsg());
   if ((m = t.match(/\b(mamak|kopitiam|nasi campur|mixed rice|campur|breakfast stall|gerai|warung|stall|hawker|makan luar|eat out|eating out|kedai|restoran|restaurant)\b/))) { const rest = toks(t.replace(/\b(mamak|kopitiam|nasi campur|mixed rice|campur|breakfast stall|gerai|warung|stall|hawker|makan luar|eat out|eating out|kedai|restoran|restaurant|luar|mode|mod|menu|apa|ok|sesuai|best|ngam|pergi|kat|pagi|at|what|good|go)\b/g, ' '));
@@ -1103,7 +1094,7 @@ async function onSnapFile(f) { let img; try { img = await shrink(f); } catch (e)
   typing = Math.max(0, typing - 1); snapResult(out); }
 
 /* ---------- chat: wiring ---------- */
-const CHIPS = [['Left today', 'left today'], ['Suggest food', 'suggest'], ['Weight', '', 'weight '], ['Workout today', 'workout today'], ['+1 water', '+1 water'], ['Eating out', 'eat out'], ['Same as yesterday', 'same as yesterday'], ['Bank', 'bank'], ['Help', 'help']];
+const CHIPS = [['Left today', 'left today'], ['Suggest food', 'suggest'], ['Weight', '', 'weight '], ['+1 water', '+1 water'], ['Eating out', 'eat out'], ['Same as yesterday', 'same as yesterday'], ['Bank', 'bank'], ['Help', 'help']];
 $('#qchips').innerHTML = CHIPS.map(([l, s, pre], i) => `<button data-q="${i}">${esc(l)}</button>`).join('');
 $('#qchips').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; const [, s, pre] = CHIPS[+b.dataset.q]; if (pre) { const i = $('#c-in'); i.value = pre; i.focus(); } else me(s); };
 $('#c-form').onsubmit = e => { e.preventDefault(); const i = $('#c-in'), v = i.value.trim(); if (!v) return; i.value = ''; me(v); };
@@ -1149,7 +1140,7 @@ $('#ask-ai').onclick = () => go('chat');
 $('#h-bell').onclick = sheetBell;
 $('#h-av').onclick = () => go('body');
 $('#h-eye').onclick = () => { S.settings.hideKcal = !hidden(); saveSettings(); render(); };
-$('#h-type').onclick = () => { const k = todayKey(), d = ensureDay(k); d.type = dayType(k) === 'workout' ? 'rest' : 'workout'; saveDay(k); render(); toast(d.type === 'workout' ? 'Workout day' : 'Rest day'); };
+$('#h-type').classList.add('hidden'); $('#h-type').onclick = () => { return; const k = todayKey(), d = ensureDay(k); d.type = dayType(k) === 'workout' ? 'rest' : 'workout'; saveDay(k); render(); toast(d.type === 'workout' ? 'Workout day' : 'Rest day'); };
 $('#hacts').onclick = e => { const b = e.target.closest('[data-ha]'); if (!b) return; const a = b.dataset.ha;
   if (a === 'snap') { go('chat'); startSnap(); } else if (a === 'add') sheetAdd('search'); else if (a === 'weight') sheetWeight(); else if (a === 'water') quickWater(); };
 $('#tiles').onclick = e => { const b = e.target.closest('[data-tl]'); if (!b) return; const a = b.dataset.tl;
@@ -1325,7 +1316,7 @@ $('#lk-bioon').onchange = e => { const L = lockGet(); if (!L) return renderLockS
 $('#lk-chg').onclick = () => pinVerifySheet('Change PIN', () => setTimeout(() => pinNewSheet(true, () => toast('PIN changed')), 0));
 $('#lk-now').onclick = () => lockShow(false);
 load(); chatLoad(); try { localStorage.removeItem('nutrio-look'); } catch (e) {} applyLook(); fillRates(0.5);
-if (!chat.length) push({ who: 'bot', text: "Hi! I'm Nutrio. Type what you ate, like **nasi lemak telur + teh o ais**, and I'll count it right away.\nYou can also type **weight 74.6**, **workout today** or **1 glass of water**. Tap the camera to snap a meal or a menu.", acts: [{ l: 'What else can you do?', a: 'say', d: 'help' }] });
+if (!chat.length) push({ who: 'bot', text: "Hi! I'm Nutrio. Type what you ate, like **nasi lemak telur + teh o ais**, and I'll count it right away.\nYou can also type **weight 74.6** or **1 glass of water**. Tap the camera to snap a meal or a menu.", acts: [{ l: 'What else can you do?', a: 'say', d: 'help' }] });
 go('home');
 if (lockGet()) lockShow(false);
 bioCheck().then(() => { renderLockSet(); const L = lockGet(); if (locked && L) { $('#lk-pad').innerHTML = padHTML(!!(L.cred && bioOk)); if (L.cred && bioOk) lkBio(true); } });

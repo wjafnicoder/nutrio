@@ -32,7 +32,7 @@ Repo public tunjuk kod app je. Data makan dan berat kau tak pernah masuk GitHub.
 Tekan Ask Nutrio AI. App dalam English, tapi kau boleh taip dalam BM atau English:
 
 - `nasi lemak telur + teh o ais` atau `2 roti canai, kopi o` untuk log makan (tekan Log it pada kad)
-- `berat 74.6`, `workout hari ni`, `rest day`
+- `berat 74.6` untuk berat badan
 - `minum air 2 gelas` atau `+1 air`
 - `baki`, `cadang makan`, `mamak`, `bank`, `streak`, `undo`, `tolong`
 
@@ -71,4 +71,4 @@ Buat Export backup sekali-sekala dalam app baru juga. Kalau padam app dari home 
 
 ## Update app nanti
 
-Upload fail baru ke repo yang sama (replace). Tukar nombor CACHE dalam sw.js (sekarang nutrio-v2.3.1) supaya iPhone ambil versi baru.
+Upload fail baru ke repo yang sama (replace). Tukar nombor CACHE dalam sw.js (sekarang nutrio-v2.3.2) supaya iPhone ambil versi baru.
