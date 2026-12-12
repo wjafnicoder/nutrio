@@ -1,7 +1,7 @@
 /* Nutrio service worker: keeps the app working offline. Bump CACHE and V when files change.
    The page itself comes from the network first, so an update shows on the next open.
    Files are matched by their exact address (with ?v=), so a new page never gets an old app.js. */
-const CACHE = 'nutrio-v2.4.1', V = '?v=2.4.1';
+const CACHE = 'nutrio-v2.4.2', V = '?v=2.4.2';
 const FILES = ['./', './index.html', './styles.css' + V, './app.js' + V, './manifest.webmanifest',
   './icon-180.png' + V, './icon-192.png' + V, './icon-512.png' + V, './icon-512-maskable.png' + V, './favicon-32.png' + V];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });

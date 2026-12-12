@@ -1,8 +1,8 @@
 /* Nutrio PWA. Plain JS, no build step, data kept on this device. */
 'use strict';
-window.__nutrioV = '2.4.1';
+window.__nutrioV = '2.4.2';
 (() => {
-const VERSION = '2.4.1';
+const VERSION = '2.4.2';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n0 = v => Math.round(+v || 0), n1 = v => Math.round((+v || 0) * 10) / 10;
@@ -129,7 +129,7 @@ function calc() {
 
 /* ---------- meals ---------- */
 const MEALS = [['breakfast', 'Breakfast', 'carb'], ['lunch', 'Lunch', 'acc'], ['dinner', 'Dinner', 'pro'], ['snack', 'Snack', 'fat']];
-const mealOfTime = ms => { const h = new Date(ms).getHours(); return h >= 4 && h < 11 ? 'breakfast' : h < 16 && h >= 11 ? 'lunch' : h >= 16 && h < 18 ? 'snack' : h >= 18 && h < 22 ? 'dinner' : 'snack'; };
+const mealOfTime = ms => { const h = new Date(ms).getHours(); return h >= 4 && h < 11 ? 'breakfast' : h < 16 && h >= 11 ? 'lunch' : h >= 16 && h < 17 ? 'snack' : h >= 17 && h < 22 ? 'dinner' : 'snack'; };
 const mealOf = e => e.meal || mealOfTime(e.t);
 const mealName = m => (MEALS.find(x => x[0] === m) || [0, 'Meal'])[1];
 const defMeal = () => S.sel === todayKey() ? mealOfTime(Date.now()) : 'lunch';
@@ -232,8 +232,8 @@ function ring(pct, color, w, cls = '') { const r = 50 - w / 2, p = Math.max(0, M
   return `<svg viewBox="0 0 100 100" aria-hidden="true" class="${cls}"><circle class="tr" cx="50" cy="50" r="${r}" stroke-width="${w}"/>${p > 0 ? `<circle class="pr" cx="50" cy="50" r="${r}" stroke-width="${w}" stroke="${color}" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - p}"/>` : ''}</svg>`; }
 const DOW = k => parseKey(k).toLocaleDateString('en-US', { weekday: 'narrow' });
 const fmtD = k => parseKey(k).toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
-function greet() { const h = new Date().getHours(); return h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; }
-function dateLabel(k) { const t = todayKey(); if (k === t) return greet(); if (k === addDays(t, -1)) return 'Yesterday'; return parseKey(k).toLocaleDateString('en-US', { weekday: 'long' }); }
+function greet() { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 14 ? 'Good afternoon' : h < 19 ? 'Good evening' : 'Good night'; } // morning to 11:59, afternoon 12 to 1:59, evening 2 to 6:59, night from 7
+function dateLabel(k) { const t = todayKey(); if (k === t) return 'Today'; if (k === addDays(t, -1)) return 'Yesterday'; return parseKey(k).toLocaleDateString('en-US', { weekday: 'long' }); }
 const ago = ts => { if (!ts) return 'never'; const d = Math.floor((Date.now() - ts) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; };
 
 /* ---------- count-up ---------- */
@@ -333,12 +333,14 @@ function macroSeg(s) { const c = s.c * 4, p = s.p * 4, f = s.f * 9, tot = c + p 
   if (!tot) return '<i style="flex:1;background:var(--acc)"></i>';
   return [[c, 'carb'], [p, 'pro'], [f, 'fat']].filter(x => x[0] > 0).map(([v, k]) => `<i style="flex:${v.toFixed(1)};background:var(--${k})"></i>`).join(''); }
 const mealGroups = k => { const es = day(k).entries; return MORD.map(m => ({ m, es: es.filter(e => mealOf(e) === m) })).filter(g => g.es.length); };
-function upcomingSlot(k) { const have = new Set(day(k).entries.map(mealOf)), cur = k === todayKey() ? mealOfTime(Date.now()) : 'breakfast', h = new Date().getHours();
-  const i0 = k === todayKey() && (h >= 22 || h < 4) ? 3 : Math.max(0, MORD.indexOf(cur));
+function upcomingSlot(k) { const have = new Set(day(k).entries.map(mealOf)), h = new Date().getHours(), now = k === todayKey();
+  if (now && (h >= 22 || h < 4)) return null; // late night: no meal to plan
+  const cur = now ? mealOfTime(Date.now()) : 'breakfast', i0 = Math.max(0, MORD.indexOf(cur));
   for (let i = i0; i < MORD.length; i++) if (!have.has(MORD[i])) return MORD[i]; return null; }
 function slotKcal(k, slot) { const t = tgt(k), left = t.kcal - sum(day(k).entries).kcal; if (left <= 0) return 0;
   const have = new Set(day(k).entries.map(mealOf)), rest = MORD.slice(MORD.indexOf(slot)).filter(m => !have.has(m)), w = rest.reduce((a, m) => a + MW[m], 0) || 1;
-  return r50(left * MW[slot] / w); }
+  const fair = t.kcal * MW[slot] / Object.values(MW).reduce((x, y) => x + y, 0) * 1.5; // a normal meal, not the whole day's leftovers
+  return r50(Math.min(left * MW[slot] / w, fair)); }
 function mealCard(g, wide) { const top = topOf(g.es), s = sum(g.es), more = g.es.length - 1;
   return `<button class="mcard${wide ? ' wide' : ''}" data-meal="${g.m}"><span class="mc-t"><b>${esc(top.name || 'Meal')}</b>${more ? `<em>+ ${more} more</em>` : ''}<small>${mealName(g.m)} · ${kc(s.kcal)} kcal</small></span>${artOf(top, 'mc-a')}<span class="ck" aria-hidden="true">${ICON.check}</span></button>`; }
 function renderMeals(k) { const gs = mealGroups(k); let h = '';
@@ -351,7 +353,8 @@ function renderMeals(k) { const gs = mealGroups(k); let h = '';
   const n = coachNote(k);
   $('#h-note').innerHTML = `<span class="cn-h">${ICON.spark}Note from Nutrio</span><p>${esc(n.m)}</p><span class="cn-i">${n.ic.map(x => art(x, 'ci')).join('')}</span>`; }
 function coachNote(k) { const t = tgt(k), s = sum(day(k).entries), left = t.kcal - s.kcal, slot = upcomingSlot(k), P = n0(t.p - s.p);
-  if (!s.kcal) return { m: `Start with ${mealName(slot || 'breakfast').toLowerCase()}. You have ${kc(t.kcal)} kcal for today.`, ic: ['oats', 'egg', 'fruit'] };
+  if (!s.kcal) { if (!slot || slot === 'breakfast') return { m: `${slot ? 'Start with breakfast.' : 'Nothing logged today.'} You have ${kc(t.kcal)} kcal for today.`, ic: ['oats', 'egg', 'fruit'] };
+    return { m: `Nothing logged yet today. ${mealName(slot)} can be about ${kc(slotKcal(k, slot))} kcal, and you have ${kc(t.kcal)} kcal in all.`, ic: slot === 'dinner' ? ['rice', 'chicken', 'greens'] : slot === 'lunch' ? ['rice', 'fish', 'greens'] : ['fruit', 'cup', 'cookie'] }; }
   if (left < 0) { const b = bankOn() ? bank(k) : null;
     if (b && b.cover >= -left) return { m: `You're ${kc(-left)} kcal over, and your weekly bank covers it. Keep the rest of today light.`, ic: ['greens', 'fruit', 'cup'] };
     return { m: `You're ${kc(-left)} kcal over today. A drink without sugar or some fruit is a good way to finish.`, ic: ['cup', 'fruit', 'greens'] }; }
@@ -359,11 +362,11 @@ function coachNote(k) { const t = tgt(k), s = sum(day(k).entries), left = t.kcal
   if (slot) return { m: `${mealName(slot)} can be about ${kc(slotKcal(k, slot))} kcal.${P > 15 ? ' Add lean protein and some greens.' : ' Add some greens.'}`, ic: P > 15 ? ['chicken', 'greens', 'egg', 'fish'] : ['greens', 'salad', 'fruit'] };
   return { m: `${kc(left)} kcal left today.${P > 15 ? ` ${P} g protein to go.` : ' Protein is on track.'}`, ic: ['egg', 'fish', 'greens'] }; }
 function renderTiles() { const t = todayKey(), st = streak(), ok = counts(t), gl = goalLine();
-  const two = bankOn() ? (() => { const b = bank(t); return `<button class="mt" data-tl="bank"><span class="mi" style="color:var(--fat);background:var(--fatS)">${ICON.bank}</span><span class="tx"><small>Calorie bank</small><b class="num">${kc(b.bal)} kcal</b></span></button>`; })()
-    : (() => { const tg = tgt(t), s = sum(day(t).entries); return `<button class="mt" data-tl="protein"><span class="mi" style="color:var(--pro);background:var(--proS)">${ICON.dumb}</span><span class="tx"><small>Protein</small><b class="num">${n0(s.p)} / ${n0(tg.p)} g</b></span></button>`; })();
-  $('#tiles').innerHTML = `<button class="mt" data-tl="streak"><span class="mi" style="color:var(--acc);background:var(--accS)">${ICON.flame}</span><span class="tx"><small>Streak</small><b class="num">${st} day${st === 1 ? '' : 's'}${st && !ok ? ' · log today' : ''}</b></span></button>` + two
-    + `<button class="mt" data-tl="goal"><span class="mi" style="color:var(--pro);background:var(--proS)">${ICON.scale}</span><span class="tx"><small>Goal</small><b>${esc(gl.v)}</b></span></button>`
-    + `<button class="mt" data-tl="shop"><span class="mi" style="color:var(--carb);background:var(--carbS)">${ICON.food}</span><span class="tx"><small>Eating out</small><b>See what fits</b></span></button>`; }
+  const two = bankOn() ? (() => { const b = bank(t); return `<button class="mtile" data-tl="bank"><span class="mi" style="color:var(--fat);background:var(--fatS)">${ICON.bank}</span><span class="tx"><small>Calorie bank</small><b class="num">${kc(b.bal)} kcal</b></span></button>`; })()
+    : (() => { const tg = tgt(t), s = sum(day(t).entries); return `<button class="mtile" data-tl="protein"><span class="mi" style="color:var(--pro);background:var(--proS)">${ICON.dumb}</span><span class="tx"><small>Protein</small><b class="num">${n0(s.p)} / ${n0(tg.p)} g</b></span></button>`; })();
+  $('#tiles').innerHTML = `<button class="mtile" data-tl="streak"><span class="mi" style="color:var(--acc);background:var(--accS)">${ICON.flame}</span><span class="tx"><small>Streak</small><b class="num">${st} day${st === 1 ? '' : 's'}${st && !ok ? ' · log today' : ''}</b></span></button>` + two
+    + `<button class="mtile" data-tl="goal"><span class="mi" style="color:var(--pro);background:var(--proS)">${ICON.scale}</span><span class="tx"><small>Goal</small><b>${esc(gl.v)}</b></span></button>`
+    + `<button class="mtile" data-tl="shop"><span class="mi" style="color:var(--carb);background:var(--carbS)">${ICON.food}</span><span class="tx"><small>Eating out</small><b>See what fits</b></span></button>`; }
 function bellItems() { const t = todayKey(), h = new Date().getHours(), st = S.settings, out = [], tg = tgt(t), s = sum(day(t).entries), w = waterOf(t), g = wGoalW(), sk = streak();
   const n = Object.values(S.days).filter(d => d.entries.length).length, last = st.lastBackup || 0;
   if (n >= 5 && Date.now() - last > 14 * 864e5) out.push({ ic: ICON.shield, t: 'Back up your data', m: last ? 'Last backup was ' + ago(last) + '.' : 'Your data lives only on this phone.', a: 'backup' });
@@ -393,7 +396,6 @@ function sheetWeight() { const t = todayKey(), cur = S.days[t] && S.days[t].weig
     const i = $('#qw-kg'), base = () => parseFloat(i.value) || parseFloat(i.placeholder) || 75;
     $('#qw-m').onclick = () => { i.value = Math.max(20, base() - 0.1).toFixed(1); }; $('#qw-p').onclick = () => { i.value = (base() + 0.1).toFixed(1); };
     $('#qw-go').onclick = () => { const v = parseFloat(i.value || i.placeholder); if (!(v >= 20 && v <= 400)) { toast('That weight looks off'); return; } ensureDay(t).weight = n1(v); saveDay(t); closeSheet(); render(); toast(`Weight saved: ${n1(v).toFixed(1)} kg`); }; }); }
-const riRow = (e, sub, attrs) => `<button class="ri" ${attrs}><span class="em" aria-hidden="true">${emo(e)}</span><span class="tx"><span class="nm">${esc(e.name || 'Meal')}</span><span class="mt">${esc(sub)}</span></span><span class="kc num">${fmt(e.kcal)}<small>kcal</small></span></button>`;
 function renderHome() { const t = todayKey(); S.sel = t; const ini = initial(), tg = tgt(t), s = sum(day(t).entries), left = tg.kcal - s.kcal;
   $('#h-av').innerHTML = ini ? esc(ini) : ICON.user;
   $('#h-sub').textContent = `${parseKey(t).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' })} · ${kc(Math.abs(left))} kcal ${left < 0 ? 'over' : 'left'}`;
@@ -411,7 +413,7 @@ function renderDaySum(k) { const t = tgt(k), s = sum(day(k).entries), left = t.k
 function renderToday() {
   const k = S.sel, d = day(k), t = todayKey();
   $('#t-title').textContent = dateLabel(k);
-  $('#t-date').textContent = parseKey(k).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
+  $('#t-date').textContent = (k === t ? greet() + ' · ' : '') + parseKey(k).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
   renderStrip();
   for (const b of $$('#daytype button')) b.classList.toggle('on', b.dataset.t === dayType(k));
   const st = streak(), okT = counts(t), W = wStreak(), ch = $('#streak');
@@ -441,8 +443,9 @@ function renderNudge() {
 
 /* ---------- up next ---------- */
 let nxPage = 0, nxSig = '', nxShown = [];
-const nxSlot = () => { const m = mealOfTime(Date.now()); return m === 'breakfast' ? 'b' : m === 'snack' ? 's' : 'm'; };
-const nxSlotName = () => ({ breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner', snack: 'a snack' })[mealOfTime(Date.now())];
+const nxMeal = () => upcomingSlot(todayKey()) || 'snack';
+const nxSlot = () => { const m = nxMeal(); return m === 'breakfast' ? 'b' : m === 'snack' ? 's' : 'm'; };
+const nxSlotName = () => ({ breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner', snack: 'a snack' })[nxMeal()];
 const nxLeft = () => { const k = S.sel, t = tgt(k), s = sum(day(k).entries); return { kcal: t.kcal - s.kcal, p: t.p - s.p }; };
 function nxRank(L) {
   const slot = nxSlot(), cut = L.p > 10, cap = Math.max(L.kcal, 0) * 1.08 + 40;
@@ -460,7 +463,7 @@ function renderIdeas() {
   const k = todayKey(), L = nxLeft(), sig = k + ':' + day(k).entries.length + ':' + n0(L.kcal) + ':' + n0(L.p);
   if (sig !== nxSig) { if (nxSig) nxPage = 0; nxSig = sig; }
   const pool = nxRank(L).slice(0, 12), pages = Math.max(1, Math.ceil(pool.length / 2)), list = pool.slice((nxPage % pages) * 2, (nxPage % pages) * 2 + 2); nxShown = list;
-  const slot = upcomingSlot(k) || mealOfTime(Date.now());
+  const slot = upcomingSlot(k) || 'snack';
   $('#nx-t').innerHTML = `Ideas for ${slot === 'snack' ? 'a snack' : mealName(slot).toLowerCase()}${list.length ? ` <small>· ${list.length} pick${list.length === 1 ? '' : 's'}</small>` : ''}`;
   $('#nx-more').classList.toggle('hidden', pool.length <= 2);
   $('#nx').innerHTML = list.length ? list.map((x, i) => `<button class="idea" data-nx="${i}" aria-label="${esc(x.name)}"><span class="mc-t"><b>${esc(x.name)}</b><small>${kc(x.kcal)} kcal · P ${n0(x.p)} g</small></span>${art(artKey({ name: x.name, meal: slot }), 'mc-a')}<span class="ck add" data-nxa="${i}" role="button" aria-label="Add ${esc(x.name)}">${ICON.plus}</span></button>`).join('')
@@ -1089,7 +1092,7 @@ function renderChatSum() { const el = $('#c-sum'); if (!el) return; const k = to
    <div class="cs-bar"><i style="width:${pct}%"></i></div>`; }
 
 /* ---------- chat: replies ---------- */
-const hello = () => { const h = new Date().getHours(); return h < 5 ? 'Up late!' : h < 12 ? 'Good morning!' : h < 18 ? 'Good afternoon!' : 'Good evening!'; };
+const hello = () => greet() + '!';
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const HELP = 'You can type things like:\n• **nasi lemak telur + teh o ais**\n• **2 roti canai, kopi o** (quantities work)\n• **burger 450kcal 25p** (your own numbers)\n• **weight 74.6** or **berat 74.6**\n• **left**, **this week**, **suggest**, **eat out**, **bank**, **streak**\n• **same as yesterday**, **undo**\nOr tap the camera to snap a meal or a menu.';
 function sumMsg() { const k = todayKey(), t = tgt(k), s = sum(day(k).entries), L = t.kcal - s.kcal, P = t.p - s.p, b = bankOn() ? bank(k) : null;

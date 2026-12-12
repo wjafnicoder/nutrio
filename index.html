@@ -12,9 +12,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png?v=2.4.1">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2.4.1">
-<link rel="stylesheet" href="styles.css?v=2.4.1">
+<link rel="apple-touch-icon" href="icon-180.png?v=2.4.2">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2.4.2">
+<link rel="stylesheet" href="styles.css?v=2.4.2">
 </head>
 <body>
 <main class="wrap">
@@ -217,7 +217,7 @@
 <input type="file" id="impf" accept="application/json,.json,text/plain" class="hidden">
 <div class="lock hidden" id="lock" aria-hidden="true">
   <div class="lk-in">
-    <img class="lk-logo" src="icon-180.png?v=2.4.1" alt="">
+    <img class="lk-logo" src="icon-180.png?v=2.4.2" alt="">
     <div id="lk-main">
       <h2 class="lk-t">Enter your PIN</h2>
       <p class="lk-m" id="lk-msg" role="status"></p>
@@ -235,10 +235,10 @@
     </div>
   </div>
 </div>
-<script src="app.js?v=2.4.1"></script>
+<script src="app.js?v=2.4.2"></script>
 <script>
 /* If an update left an older app.js in the cache, clear the cache once and reload. Data in localStorage is not touched. */
-(function () { var want = '2.4.1'; if (window.__nutrioV === want) return;
+(function () { var want = '2.4.2'; if (window.__nutrioV === want) return;
   var key = 'nutrio-fix-' + want, tried = false; try { tried = sessionStorage.getItem(key) === '1'; sessionStorage.setItem(key, '1'); } catch (e) {}
   if (tried) { var b = document.createElement('button'); b.textContent = 'Nutrio could not finish updating. Tap to try again.'; b.style.cssText = 'position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:999;padding:16px;border-radius:16px;border:0;background:#e45d3a;color:#fff;font:600 15px system-ui';
     b.onclick = function () { try { sessionStorage.removeItem(key); } catch (e) {} location.reload(); }; document.body.appendChild(b); return; }

@@ -72,6 +72,6 @@ Buat Export backup sekali-sekala dalam app baru juga. Kalau padam app dari home 
 
 ## Update app nanti
 
-Upload fail baru ke repo yang sama (replace). Tukar nombor CACHE dalam sw.js (sekarang nutrio-v2.4.1) supaya iPhone ambil versi baru. Tutup app habis (swipe keluar) dan buka semula.
+Upload fail baru ke repo yang sama (replace). Tukar nombor CACHE dalam sw.js (sekarang nutrio-v2.4.2) supaya iPhone ambil versi baru. Tutup app habis (swipe keluar) dan buka semula.
 
 Ikon home screen cuma bertukar lepas kau buang dan tambah semula app, dan itu padam data dalam app. Export backup dulu, kemudian Import semula.

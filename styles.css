@@ -7,7 +7,7 @@
   --pro:#0e9c66;--proS:rgba(14,156,102,.1);--carb:#0a8fb5;--carbS:rgba(10,143,181,.1);--fat:#de4884;--fatS:rgba(222,72,132,.1);
   --lab:#8a5cf6;--labS:rgba(138,92,246,.1);--red:#e5484d;--redS:rgba(229,72,77,.1);--ok:#11a463;
   --glass:rgba(255,255,255,.86);--glassB:rgba(21,26,60,.08);--scrim:rgba(15,18,40,.35);
-  --sh:0 1px 2px rgba(20,30,80,.04),0 10px 26px -18px rgba(20,30,80,.22);
+  --sh:0 1px 2px rgba(20,40,30,.04),0 10px 26px -18px rgba(20,40,30,.22);
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
   --disp:ui-rounded,"SF Pro Rounded","SF Pro Display",-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
   --text:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
@@ -32,6 +32,7 @@ button{cursor:pointer}
 .view{animation:vin .42s var(--ease)}
 @keyframes vin{from{opacity:0;transform:translateY(14px) scale(.985)}}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 2px 14px}
+.eyebrow{font-size:13px;font-weight:700;color:var(--mute);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 h1{font-family:var(--disp);font-size:34px;line-height:1.05;margin:2px 0 0;font-weight:800;letter-spacing:-.025em}
 h2{font-family:var(--disp);font-size:20px;font-weight:750;margin:24px 4px 10px;letter-spacing:-.015em;display:flex;align-items:center;justify-content:space-between;gap:10px}
 h2 small{font:600 13px var(--text);color:var(--mute);letter-spacing:0}
@@ -56,7 +57,7 @@ h2 small{font:600 13px var(--text);color:var(--mute);letter-spacing:0}
 .btn:disabled{opacity:.4;box-shadow:none}
 .seg{display:flex;background:var(--c2);border-radius:999px;padding:3px;gap:2px;position:relative}
 .seg button{flex:1 1 0;border:0;background:transparent;padding:8px 10px;border-radius:999px;font-size:15px;font-weight:700;color:var(--mute);min-height:38px;white-space:nowrap;transition:background .25s,color .25s}
-.seg button.on{background:var(--c1);color:var(--ink);box-shadow:0 2px 10px rgba(20,30,80,.12)}
+.seg button.on{background:var(--c1);color:var(--ink);box-shadow:0 2px 10px rgba(20,40,30,.12)}
 .seg.acc button.on{background:var(--acc);color:#fff}
 
 /* day strip */
@@ -96,7 +97,7 @@ circle.pr{fill:none;stroke-linecap:round;transition:stroke-dashoffset .9s var(--
 .mac .lb svg{width:14px;height:14px}
 .mac b{display:block;font:800 22px/1.15 var(--disp);margin-top:4px;color:var(--ink)}
 .mac b small{font:600 12px var(--text);opacity:.6}
-.cap{height:7px;border-radius:9px;background:rgba(20,30,80,.08);overflow:hidden;margin-top:8px}
+.cap{height:7px;border-radius:9px;background:rgba(20,40,30,.08);overflow:hidden;margin-top:8px}
 .cap i{display:block;height:100%;border-radius:9px;transition:width 1s var(--ease)}
 .mac.pro .lb{color:var(--pro)}.mac.pro i{background:var(--pro)}
 .mac.carb .lb{color:var(--carb)}.mac.carb i{background:var(--carb)}
@@ -224,9 +225,6 @@ button.item:active{background:var(--c2)}
 /* settings */
 .steps{margin:6px 0 0;padding-left:22px;line-height:1.7;font-weight:500}
 
-/* floating pill nav */
-  width:min(calc(100% - 24px),460px);padding:6px;border-radius:32px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
-  border:.5px solid var(--glassB);box-shadow:0 12px 34px rgba(20,30,80,.18)}
 
 /* toast */
 .toast{position:fixed;left:50%;top:calc(var(--sat) + 10px);transform:translate(-50%,-160%);z-index:60;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;min-height:46px;border-radius:999px;font-weight:700;max-width:calc(100% - 24px);
@@ -284,14 +282,14 @@ button.item:active{background:var(--c2)}
 .cs-u{font-size:13px;font-weight:700;color:var(--mute)}
 .cs-b{display:grid;gap:5px}
 .cs-b>div:not(.cs-x){display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;font-size:12px;font-weight:800}
-.cs-b i{height:7px;border-radius:9px;background:rgba(20,30,80,.08);overflow:hidden;display:block}
+.cs-b i{height:7px;border-radius:9px;background:rgba(20,40,30,.08);overflow:hidden;display:block}
 .cs-b em{display:block;height:100%;border-radius:9px}
 .cs-b small{font-size:12px;color:var(--mute);font-weight:700;min-width:58px;text-align:right}
 .cs-x{display:flex;gap:12px;justify-content:flex-end;font-size:12px;font-weight:800;color:var(--mute);margin-top:2px}
 .cs-x span{display:inline-flex;align-items:center;gap:3px}
 .cs-x svg{width:14px;height:14px}
 .cs-x span:first-child{color:var(--carb)}
-.cs-bar{grid-column:1/-1;height:6px;border-radius:9px;background:rgba(20,30,80,.08);overflow:hidden;margin-top:4px}
+.cs-bar{grid-column:1/-1;height:6px;border-radius:9px;background:rgba(20,40,30,.08);overflow:hidden;margin-top:4px}
 .cs-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .6s var(--ease)}
 .msgs{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .dsep{text-align:center;margin:6px 0 0}
@@ -353,8 +351,8 @@ button.item:active{background:var(--c2)}
 .composer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 10px);z-index:19;width:min(calc(100% - 24px),536px);transition:bottom .25s var(--ease)}
 .qchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 2px 8px}
 .qchips::-webkit-scrollbar{display:none}
-.qchips button{flex:none;border:0;background:var(--c1);color:var(--accT);font-weight:750;font-size:14px;border-radius:999px;padding:8px 13px;min-height:38px;box-shadow:0 4px 14px rgba(20,30,80,.1)}
-.cin{display:flex;align-items:center;gap:6px;padding:6px;border-radius:28px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--glassB);box-shadow:0 10px 30px rgba(20,30,80,.16)}
+.qchips button{flex:none;border:0;background:var(--c1);color:var(--accT);font-weight:750;font-size:14px;border-radius:999px;padding:8px 13px;min-height:38px;box-shadow:0 4px 14px rgba(20,40,30,.1)}
+.cin{display:flex;align-items:center;gap:6px;padding:6px;border-radius:28px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--glassB);box-shadow:0 10px 30px rgba(20,40,30,.16)}
 .cin:focus-within{border-color:var(--acc)}
 .cin input{flex:1;border:0;background:transparent;font-size:16px;padding:10px 6px;outline:none;min-height:44px;font-weight:600}
 .cin input::placeholder{color:var(--mute);font-weight:500}
@@ -546,11 +544,11 @@ svg.ci{width:34px;height:34px;background:rgba(255,255,255,.65);border-radius:50%
 
 /* small tiles */
 .mtiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.mt{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--c1);border-radius:20px;padding:12px;text-align:left;color:var(--ink);min-height:64px}
-.mt:active{transform:scale(.97)}
+.mtile{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--c1);border-radius:20px;padding:12px;text-align:left;color:var(--ink);min-height:64px}
+.mtile:active{transform:scale(.97)}
 .mi{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none}.mi svg{width:19px;height:19px}
-.mt .tx{min-width:0}.mt small{display:block;font-size:12px;font-weight:700;color:var(--mute)}
-.mt b{display:block;font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtile .tx{min-width:0}.mtile small{display:block;font-size:12px;font-weight:700;color:var(--mute)}
+.mtile b{display:block;font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* bottom bar: I ate… */
 .bbar,.mdbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 12px);z-index:20;width:min(calc(100% - 24px),536px);display:flex;align-items:center;gap:8px}
@@ -644,3 +642,13 @@ svg.big{width:72%;height:72%;position:relative}
 .qchips button{color:var(--accT);box-shadow:none;border:1px solid var(--line)}
 .wsum{background:var(--mint)}
 @media(max-width:360px){.rr{grid-template-columns:62px 1fr 80px}.mrow,.wrow{grid-template-columns:1fr}}
+
+/* v2.4.2 tidy: page headers stay on one line, bank card and toast in the mint look */
+.top>.row:first-child{min-width:0;flex:1 1 auto}
+.top>.row:first-child>div{min-width:0}
+.top h1{font-size:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top>.row:last-child{flex:none}
+.bank{box-shadow:none;border:1px solid var(--line);border-radius:22px}
+.bank .ic{background:var(--mint);color:#2f7a4c}
+.bank .tx{display:block}
+.toast{background:var(--ink);color:#fff;border:0;box-shadow:0 10px 26px rgba(20,30,24,.25)}
