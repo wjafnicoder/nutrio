@@ -1,7 +1,7 @@
 /* Nutrio PWA. Plain JS, no build step, data kept on this device. */
 'use strict';
 (() => {
-const VERSION = '2.3.0';
+const VERSION = '2.3.1';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n0 = v => Math.round(+v || 0), n1 = v => Math.round((+v || 0) * 10) / 10;
@@ -19,7 +19,7 @@ const isKey = k => typeof k === 'string' && /^\d{4}-\d\d-\d\d$/.test(k);
 const sv = (d, o = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" ${o}>${d}</svg>`;
 const ICON = {
   face: sv('<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5c1.4 1.2 3.6 1.2 5 0"/>'),
-  back: sv('<path d="M20 12H8M12.5 7.5 8 12l4.5 4.5"/><path d="M4 7v10"/>'),
+  bksp: sv('<path d="M20 12H8M12.5 7.5 8 12l4.5 4.5"/><path d="M4 7v10"/>'),
   home: sv('<path d="M4 11l8-6.5 8 6.5v8a1.5 1.5 0 01-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 014 19z"/>'),
   bell: sv('<path d="M6 10a6 6 0 0112 0c0 4.6 1.8 6.2 1.8 6.2H4.2S6 14.6 6 10zM10 19.5a2.2 2.2 0 004 0"/>'),
   eye: sv('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'),
@@ -1235,7 +1235,7 @@ async function bioVerify(id) {
   return !!ad && (new Uint8Array(ad)[32] & 4) === 4; // UV flag: Face ID / passcode was checked on the device
 }
 const padHTML = bio => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-k="${n}">${n}</button>`).join('') +
-  `<button type="button" class="nb${bio ? '' : ' hide'}" data-k="bio" aria-label="Unlock with Face ID">${ICON.face}</button><button type="button" data-k="0">0</button><button type="button" class="nb" data-k="del" aria-label="Delete">${ICON.back}</button>`;
+  `<button type="button" class="nb${bio ? '' : ' hide'}" data-k="bio" aria-label="Unlock with Face ID">${ICON.face}</button><button type="button" data-k="0">0</button><button type="button" class="nb" data-k="del" aria-label="Delete">${ICON.bksp}</button>`;
 const dotsHTML = (n, f) => Array.from({ length: n }, (_, i) => `<i class="${i < f ? 'on' : ''}"></i>`).join('');
 function lkMsg(t) { $('#lk-msg').textContent = t; }
 function lkDots() { const L = lockGet(); $('#lk-dots').innerHTML = dotsHTML(L ? L.len : 4, lkBuf.length); }
@@ -1284,7 +1284,7 @@ function sheetPin(o) {
   openSheet(head(o.title) + `<div class="pin-sh"><p class="lk-m" id="ps-m">${o.sub || ''}</p><div class="lk-dots" id="ps-d"></div><div class="pad" id="ps-pad">${padHTML(false)}</div>
     ${fixed ? '' : '<button class="btn pri" id="ps-next" style="width:100%;margin-top:18px" disabled>Next</button>'}</div>`, () => {
     const dots = () => { $('#ps-d').innerHTML = dotsHTML(fixed || Math.max(4, buf.length), buf.length); if (!fixed) $('#ps-next').disabled = buf.length < 4; };
-    const submit = async () => { const pin = buf; buf = ''; const r = await o.onPin(pin); if (r === true) { done = true; return; } dots(); lkShake($('#ps-d')); const m = $('#ps-m'); m.textContent = r || 'Try again.'; m.classList.add('err'); };
+    const submit = async () => { const pin = buf; buf = ''; let r; try { r = await o.onPin(pin); } catch (err) { r = "Couldn't save a PIN in this browser. Open Nutrio from your home screen."; } if (r === true) { done = true; return; } dots(); lkShake($('#ps-d')); const m = $('#ps-m'); m.textContent = r || 'Try again.'; m.classList.add('err'); };
     $('#ps-pad').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k;
       if (k === 'del') buf = buf.slice(0, -1); else if (/^[0-9]$/.test(k) && buf.length < (fixed || 6)) buf += k; else return;
       dots(); if (fixed && buf.length === fixed) submit(); };
@@ -1316,6 +1316,8 @@ function renderLockSet() {
   $('#lk-biorow').classList.toggle('hidden', !bioOk); $('#lk-bioon').checked = !!(L && L.cred);
 }
 $('#lk-on').onchange = e => {
+  if (e.target.checked && !(window.crypto && crypto.subtle && crypto.getRandomValues)) { e.target.checked = false; toast("This browser can't keep a PIN. Open Nutrio from your home screen."); return; }
+  setTimeout(() => { if (!$('#sheet').classList.contains('show') && !!lockGet() !== $('#lk-on').checked) { renderLockSet(); toast("Couldn't open the PIN screen. Close Nutrio fully and open it again."); } }, 700);
   if (e.target.checked) pinNewSheet(false, () => { toast('App lock is on'); if (bioOk) setTimeout(() => openSheet(head('Use Face ID too?', 'Not now') + `<p class="note" style="margin-top:0">Unlock Nutrio with Face ID. Your PIN still works if Face ID fails.</p><div class="sh-acts"><button class="btn pri" id="fb-yes">${ICON.face}Turn on Face ID</button></div>`, () => { $('#fb-yes').onclick = () => { closeSheet(); bioTurnOn(); }; }), 350); });
   else pinVerifySheet('Turn off app lock', () => { lockPut(null); closeSheet(); renderLockSet(); toast('App lock is off'); });
 };

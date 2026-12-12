@@ -71,4 +71,4 @@ Buat Export backup sekali-sekala dalam app baru juga. Kalau padam app dari home 
 
 ## Update app nanti
 
-Upload fail baru ke repo yang sama (replace). Tukar nombor CACHE dalam sw.js (sekarang nutrio-v2.3.0) supaya iPhone ambil versi baru.
+Upload fail baru ke repo yang sama (replace). Tukar nombor CACHE dalam sw.js (sekarang nutrio-v2.3.1) supaya iPhone ambil versi baru.
