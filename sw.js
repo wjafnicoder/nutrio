@@ -1,5 +1,5 @@
 /* Nutrio service worker: keeps the app working offline. Bump CACHE when files change. */
-const CACHE = 'nutrio-v2.1.0';
+const CACHE = 'nutrio-v2.2.0';
 const FILES = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest',
   './icon-180.png', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './favicon-32.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

@@ -12,11 +12,18 @@ Calorie and protein tracker that runs as its own app on iPhone. No server, no lo
 
 Repo public tunjuk kod app je. Data makan dan berat kau tak pernah masuk GitHub.
 
+## Susun atur
+
+- Home: kad kalori besar (tekan ikon mata untuk sorok nombor), 4 butang bulat (Snap, Add food, Weight, Water), tile Calorie bank, Eating out, Streak dan Goal forecast, kad For you, dan makanan hari ni.
+- Butang Ask Nutrio AI kat atas buka chat skrin penuh.
+- Nav bawah: Home, Insights (carta minggu dan log terkini), Log (hari demi hari), Body, Settings.
+- Nama kau untuk avatar: Body > Your profile.
+
 ## Guna chat
 
-Halaman utama ialah chat. App dalam English, tapi kau boleh taip dalam BM atau English:
+Tekan Ask Nutrio AI. App dalam English, tapi kau boleh taip dalam BM atau English:
 
-- `nasi lemak telur + teh o ais` atau `2 roti canai, kopi o` untuk log makan (tekan Masuk pada kad)
+- `nasi lemak telur + teh o ais` atau `2 roti canai, kopi o` untuk log makan (tekan Log it pada kad)
 - `berat 74.6`, `workout hari ni`, `rest day`
 - `minum air 2 gelas` atau `+1 air`
 - `baki`, `cadang makan`, `mamak`, `bank`, `streak`, `undo`, `tolong`
@@ -56,4 +63,4 @@ Buat Export backup sekali-sekala dalam app baru juga. Kalau padam app dari home 
 
 ## Update app nanti
 
-Upload fail baru ke repo yang sama (replace). Tukar nombor CACHE dalam sw.js (sekarang nutrio-v2.1.0) supaya iPhone ambil versi baru.
+Upload fail baru ke repo yang sama (replace). Tukar nombor CACHE dalam sw.js (sekarang nutrio-v2.2.0) supaya iPhone ambil versi baru.
