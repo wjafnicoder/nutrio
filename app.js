@@ -1,7 +1,7 @@
 /* Nutrio PWA. Plain JS, no build step, data kept on this device. */
 'use strict';
 (() => {
-const VERSION = '2.2.0';
+const VERSION = '2.2.1';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n0 = v => Math.round(+v || 0), n1 = v => Math.round((+v || 0) * 10) / 10;
@@ -807,16 +807,6 @@ async function importFile(file) {
 $('#x-json').onclick = exportJSON; $('#x-csv').onclick = exportCSV; $('#x-imp').onclick = () => $('#impf').click();
 $('#impf').onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) importFile(f); };
 
-/* ---------- welcome ---------- */
-function welcome() {
-  openSheet(`<div class="welcome"><img class="logo" src="icon-180.png" alt=""><h3>Welcome to Nutrio</h3><p>Your calorie and protein tracker, now as its own app.</p></div>
-    <div class="sh-acts"><button class="btn pri" id="wl-imp">${ICON.up}Import my old Nutrio backup</button><button class="btn soft" id="wl-new">Start fresh</button></div>
-    <p class="note" style="text-align:center">To get a backup from the old Nutrio, open it in Claude, go to Settings, then Export backup.</p>`, () => {
-    $('#wl-imp').onclick = () => { S.settings.welcomed = true; saveSettings(); closeSheet(); $('#impf').click(); };
-    $('#wl-new').onclick = () => { S.settings.welcomed = true; saveSettings(); closeSheet(); toast("Let's go. Tap Add food to log a meal"); };
-  });
-}
-
 /* ---------- water ---------- */
 const wGoalW = () => Math.max(1, Math.min(20, Math.round(+S.settings.waterGoal) || 8));
 const waterOf = k => +(S.days[k] && S.days[k].water) || 0;
@@ -1215,8 +1205,6 @@ setInterval(tick, 60000);
 load(); chatLoad(); try { localStorage.removeItem('nutrio-look'); } catch (e) {} applyLook(); fillRates(0.5);
 if (!chat.length) push({ who: 'bot', text: "Hi! I'm Nutrio. Type what you ate, like **nasi lemak telur + teh o ais**, and I'll count it right away.\nYou can also type **weight 74.6**, **workout today** or **1 glass of water**. Tap the camera to snap a meal or a menu.", acts: [{ l: 'What else can you do?', a: 'say', d: 'help' }] });
 go('home');
-const empty = !S.foods.length && !Object.values(S.days).some(d => d.entries.length || d.weight);
-if (empty && !S.settings.welcomed) setTimeout(welcome, 450);
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 window.__nutrio = { S, render, sheetWeight, sheetBell, quickWater, emo, renderHome, parseBackup, applyBackup, go, sheetAdd, sheetStreak, me, handle, parseFood, bank, chat: () => chat, snapResult, snapErr, askGemini, sheetShop, sheetBank, addWater, waterStreak, runAct };
