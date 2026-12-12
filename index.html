@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=2.1.0">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2.1.0">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -21,7 +21,7 @@
 
 <!-- CHAT -->
 <section id="v-chat" class="view">
-  <div class="top"><div class="row"><span class="av big" data-i="spark"></span><div><div class="eyebrow">Pembantu kalori kau</div><h1>Nutrio</h1></div></div>
+  <div class="top"><div class="row"><span class="av big" data-i="spark"></span><div><div class="eyebrow">Your calorie buddy</div><h1>Nutrio</h1></div></div>
     <button class="icb" id="c-set" aria-label="Settings"></button></div>
   <button class="csum" id="c-sum" aria-label="Buka Today"></button>
   <div class="msgs" id="msgs" aria-live="polite"></div>
@@ -72,7 +72,7 @@
   <div id="bankrow"></div>
   <div class="card water" id="water"></div>
   <button class="btn ghost hidden" id="b-copy" style="width:100%;margin-top:6px"></button>
-  <div id="nx-wrap"><h2>Up next <small id="nx-sub"></small></h2><div class="nxh" id="nx-h"></div><div class="car" id="nx"></div><button class="btn soft sm" id="go-shop" style="margin:10px auto 0">Makan luar? Tengok menu yang muat</button></div>
+  <div id="nx-wrap"><h2>Up next <small id="nx-sub"></small></h2><div class="nxh" id="nx-h"></div><div class="car" id="nx"></div><button class="btn soft sm" id="go-shop" style="margin:10px auto 0">Eating out? See what fits</button></div>
   <h2>Meals <small id="m-tot"></small></h2>
   <div id="log"></div>
 </section>
@@ -159,21 +159,21 @@
   <label class="toggle"><span>Different targets for rest and workout days</span><input type="checkbox" id="s-split"></label>
   <button class="btn pri" id="s-save" style="width:100%;margin-top:12px">Save targets</button>
   <p class="note">Carbs fill whatever calories are left after protein and fat. Want targets worked out for you? Fill in your profile on the Body tab.</p>
-  <h2>Snap makanan</h2>
+  <h2>Photo snap</h2>
   <div class="card">
-    <div class="f"><label for="g-key">Key Gemini (percuma)</label><input id="g-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tampal key kau kat sini"></div>
-    <div class="row" style="margin-top:10px"><button class="btn pri sm" id="g-save">Simpan key</button><button class="btn ghost sm hidden" id="g-del">Buang key</button></div>
+    <div class="f"><label for="g-key">Gemini key (free)</label><input id="g-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your key here"></div>
+    <div class="row" style="margin-top:10px"><button class="btn pri sm" id="g-save">Save key</button><button class="btn ghost sm hidden" id="g-del">Remove key</button></div>
     <p class="note" id="g-st"></p>
-    <p class="note">Dapatkan key percuma di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. Key disimpan dalam phone ni sahaja dan tak masuk backup. Untuk key percuma, Google boleh guna gambar yang kau hantar untuk baiki produk dia, jadi snap gambar makanan sahaja.</p>
+    <p class="note">Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. The key stays on this phone only and is not in your backup. On the free tier, Google may use the photos you send to improve its products, so only snap food.</p>
   </div>
-  <h2>Bank kalori</h2>
+  <h2>Calorie bank</h2>
   <div class="card">
-    <label class="toggle" style="margin:0"><span>Simpan baki hari biasa untuk hujung minggu</span><input type="checkbox" id="bk-on"></label>
-    <div class="f" style="margin-top:12px"><label for="bk-day">Simpan paling banyak sehari</label><select id="bk-day"><option value="200">200 kcal</option><option value="300">300 kcal</option><option value="400">400 kcal</option><option value="500">500 kcal</option></select></div>
-    <p class="note">Bank kosong semula setiap Isnin, paling banyak 1,000 kcal seminggu. Bila kau makan lebih dari target, bank tanggung dulu.</p>
+    <label class="toggle" style="margin:0"><span>Save weekday leftovers for the weekend</span><input type="checkbox" id="bk-on"></label>
+    <div class="f" style="margin-top:12px"><label for="bk-day">Most to save per day</label><select id="bk-day"><option value="200">200 kcal</option><option value="300">300 kcal</option><option value="400">400 kcal</option><option value="500">500 kcal</option></select></div>
+    <p class="note">The bank resets every Monday and holds up to 1,000 kcal a week. When you eat over target, the bank covers it first.</p>
   </div>
-  <h2>Air</h2>
-  <div class="card"><div class="f"><label for="wt-goal">Sasaran air sehari (gelas)</label><input id="wt-goal" type="number" inputmode="numeric" min="1" max="20"></div></div>
+  <h2>Water</h2>
+  <div class="card"><div class="f"><label for="wt-goal">Daily water goal (glasses)</label><input id="wt-goal" type="number" inputmode="numeric" min="1" max="20"></div></div>
   <h2>Backup <small id="bk-last"></small></h2>
   <div class="list">
     <button class="item" id="x-json"><span class="ic" id="i-dl"></span><span class="tx"><span class="nm">Export backup</span><span class="mt">Everything, as a .json file</span></span></button>
@@ -188,7 +188,7 @@
 
 <div class="composer hidden" id="composer">
   <div class="qchips" id="qchips"></div>
-  <form class="cin" id="c-form" autocomplete="off"><button type="button" class="cam" id="c-cam" aria-label="Snap gambar makanan"></button><input id="c-in" type="text" placeholder="Taip apa kau makan…" enterkeyhint="send" aria-label="Mesej untuk Nutrio"><button type="submit" class="send" id="c-send" aria-label="Hantar"></button></form>
+  <form class="cin" id="c-form" autocomplete="off"><button type="button" class="cam" id="c-cam" aria-label="Snap a food photo"></button><input id="c-in" type="text" placeholder="Type what you ate…" enterkeyhint="send" aria-label="Message to Nutrio"><button type="submit" class="send" id="c-send" aria-label="Send"></button></form>
 </div>
 <nav class="tabs" id="tabs" aria-label="Sections">
   <button data-v="chat" class="on"><span data-i="chat"></span>Nutrio</button>

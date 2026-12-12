@@ -14,7 +14,7 @@ Repo public tunjuk kod app je. Data makan dan berat kau tak pernah masuk GitHub.
 
 ## Guna chat
 
-Halaman utama ialah chat. Taip je macam mesej biasa:
+Halaman utama ialah chat. App dalam English, tapi kau boleh taip dalam BM atau English:
 
 - `nasi lemak telur + teh o ais` atau `2 roti canai, kopi o` untuk log makan (tekan Masuk pada kad)
 - `berat 74.6`, `workout hari ni`, `rest day`
@@ -29,7 +29,7 @@ Butang kamera dalam chat guna Gemini dari Google, dengan key kau sendiri.
 
 1. Buka https://aistudio.google.com/apikey dan sign in dengan akaun Google.
 2. Tekan Create API key. Copy key tu.
-3. Dalam Nutrio, Settings > Snap makanan, paste key, tekan Simpan.
+3. Dalam Nutrio, Settings > Photo snap, paste key, tekan Simpan.
 
 Key duduk dalam telefon ni je. Dia tak masuk GitHub, tak masuk kod dan tak masuk backup.
 Tier percuma ada had sehari. Google boleh guna apa yang kau hantar untuk tambah baik produk dia, jadi hantar gambar makanan je.
@@ -56,4 +56,4 @@ Buat Export backup sekali-sekala dalam app baru juga. Kalau padam app dari home 
 
 ## Update app nanti
 
-Upload fail baru ke repo yang sama (replace). Tukar nombor CACHE dalam sw.js (sekarang nutrio-v2.0.0) supaya iPhone ambil versi baru.
+Upload fail baru ke repo yang sama (replace). Tukar nombor CACHE dalam sw.js (sekarang nutrio-v2.1.0) supaya iPhone ambil versi baru.

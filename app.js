@@ -1,7 +1,7 @@
 /* Nutrio PWA. Plain JS, no build step, data kept on this device. */
 'use strict';
 (() => {
-const VERSION = '2.0.0';
+const VERSION = '2.1.0';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n0 = v => Math.round(+v || 0), n1 = v => Math.round((+v || 0) * 10) / 10;
@@ -130,8 +130,8 @@ const timeOf = ms => new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric',
 const BUILTIN = [
 ['Grilled chicken breast','1 piece (150 g)',250,45,0,7,'ms'],['Dada ayam rebus','100 g',165,31,0,4,'s'],['Telur rebus','2 eggs',140,12,1,10,'bs'],
 ['Whey protein shake','1 scoop + water',120,24,3,2,'bs'],['Greek yogurt','1 cup (150 g)',130,15,8,4,'bs'],['Low fat milk','1 glass (250 ml)',110,8,12,3,'bs'],
-['Air soya kurang manis','1 glass (250 ml)',100,7,10,4,'bs'],['Ikan bakar','1 ikan kembung',200,30,0,8,'m'],['Sotong bakar','1 plate',220,30,8,7,'ms'],
-['Satay ayam','10 sticks + kuah',450,35,15,28,'ms'],['Tauhu bakar','1 plate',280,16,18,16,'ms'],['Tempe goreng','4 pieces',230,14,10,15,'ms'],
+['Air soya kurang manis','1 glass (250 ml)',100,7,10,4,'bs'],['Ikan bakar','1 fish (kembung)',200,30,0,8,'m'],['Sotong bakar','1 plate',220,30,8,7,'ms'],
+['Satay ayam','10 sticks + sauce',450,35,15,28,'ms'],['Tauhu bakar','1 plate',280,16,18,16,'ms'],['Tempe goreng','4 pieces',230,14,10,15,'ms'],
 ['Yong tau foo soup','6 pieces',300,20,25,12,'ms'],['Nasi + ikan bakar + sayur','1 plate',520,35,70,10,'m'],['Nasi ayam','1 plate',600,30,75,20,'m'],
 ['Nasi + ayam masak merah','1 plate',650,30,80,22,'m'],['Nasi + asam pedas ikan','1 plate',520,32,62,14,'m'],['Sup ayam + nasi','1 bowl + rice',520,30,65,14,'m'],
 ['Mee sup ayam','1 bowl',420,25,55,10,'m'],['Kuey teow sup','1 bowl',380,20,55,8,'m'],['Bihun sup','1 bowl',350,15,55,7,'m'],
@@ -161,9 +161,9 @@ for (const b of BUILTIN) if (ALIAS[b.name]) b.a = ALIAS[b.name];
 /* menus for mamak mode */
 const SHOPS = [
  ['mamak', 'Mamak', ['Roti canai + dhal', 'Roti canai kosong', 'Roti telur', 'Tosai + kuah', 'Chapati + dhal', 'Murtabak', 'Mee goreng mamak', 'Maggi goreng', 'Nasi kandar', 'Nasi goreng kampung', 'Roti bakar + 2 telur separuh masak', 'Teh tarik', 'Teh O ais', 'Teh O ais kosong', 'Milo ais', 'Nescafe ais', 'Kopi O kosong', 'Telur mata']],
- ['campur', 'Nasi campur', ['Nasi + ikan bakar + sayur', 'Nasi + ayam masak merah', 'Nasi + asam pedas ikan', 'Nasi putih', 'Ayam goreng', 'Ikan goreng', 'Ikan bakar', 'Sayur goreng', 'Telur dadar', 'Telur mata', 'Tempe goreng', 'Tauhu bakar', 'Sotong bakar', 'Sup ayam + nasi', 'Teh O ais', 'Sirap ais']],
+ ['campur', 'Mixed rice', ['Nasi + ikan bakar + sayur', 'Nasi + ayam masak merah', 'Nasi + asam pedas ikan', 'Nasi putih', 'Ayam goreng', 'Ikan goreng', 'Ikan bakar', 'Sayur goreng', 'Telur dadar', 'Telur mata', 'Tempe goreng', 'Tauhu bakar', 'Sotong bakar', 'Sup ayam + nasi', 'Teh O ais', 'Sirap ais']],
  ['kopitiam', 'Kopitiam', ['Char kuey teow', 'Wantan mee', 'Nasi ayam', 'Kuey teow sup', 'Mee sup ayam', 'Bihun sup', 'Laksa', 'Mee kari', 'Nasi lemak biasa', 'Roti bakar + 2 telur separuh masak', 'Yong tau foo soup', 'Kopi O', 'Kopi O kosong', 'Kopi ais', 'Teh O ais']],
- ['gerai', 'Gerai pagi', ['Nasi lemak biasa', 'Nasi lemak telur', 'Nasi lemak ayam goreng', 'Mee rebus', 'Lontong', 'Nasi kerabu', 'Bubur ayam', 'Karipap', 'Kuih', 'Pisang goreng', 'Cucur udang', 'Popiah basah', 'Teh O ais', 'Teh tarik']],
+ ['gerai', 'Breakfast stall', ['Nasi lemak biasa', 'Nasi lemak telur', 'Nasi lemak ayam goreng', 'Mee rebus', 'Lontong', 'Nasi kerabu', 'Bubur ayam', 'Karipap', 'Kuih', 'Pisang goreng', 'Cucur udang', 'Popiah basah', 'Teh O ais', 'Teh tarik']],
 ];
 
 /* ---------- streaks, stats, badges ---------- */
@@ -397,8 +397,8 @@ function sheetStreak() {
    <div class="card"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="hero2" style="padding:0;justify-items:start"><div class="n num" style="font-size:42px;color:var(--lab)">${W.n}</div></div><div class="lbl">week streak</div></div><div style="text-align:right"><b class="num d" style="font-size:24px">${W.cur} of ${W.g}</b><div class="lbl">workouts this week</div></div></div>
     <div class="dots">${wk.map(k => `<div><i class="${isW(k) ? 'wk' : ''}${k > t ? ' fut' : ''}${k === t && !isW(k) ? ' now' : ''}">${isW(k) ? ICON.dumb : ''}</i>${esc(DOW(k))}</div>`).join('')}</div>
     <p class="note" style="margin:10px 0 0">${W.ok ? 'Goal hit this week, so the week streak is safe.' : `${left} more workout${left === 1 ? '' : 's'} this week keeps the week streak going.`} Best: ${s.wBest} week${s.wBest === 1 ? '' : 's'} · ${s.wTot} workout${s.wTot === 1 ? '' : 's'} logged.</p></div>
-   <h2>Air</h2>
-   <div class="card"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="n num" style="font:800 42px var(--disp);color:var(--carb)">${waterStreak()}</div><div class="lbl">hari berturut capai ${wGoalW()} gelas</div></div><div class="note" style="margin:0;text-align:right">Terbaik ${s.hBest} hari</div></div>
+   <h2>Water</h2>
+   <div class="card"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="n num" style="font:800 42px var(--disp);color:var(--carb)">${waterStreak()}</div><div class="lbl">day${waterStreak() === 1 ? '' : 's'} in a row at ${wGoalW()} glasses</div></div><div class="note" style="margin:0;text-align:right">Best ${s.hBest} day${s.hBest === 1 ? '' : 's'}</div></div>
     <div class="dots">${d14.map(k => `<div><i class="${waterOf(k) >= wGoalW() ? 'wa' : ''}${k === t && waterOf(k) < wGoalW() ? ' now' : ''}">${waterOf(k) >= wGoalW() ? ICON.drop : ''}</i>${esc(DOW(k))}</div>`).join('')}</div></div>
    <p class="note">A day counts when you log at least 2 meals, or half your calories. A workout week counts when you mark ${W.g} workout days from Monday to Sunday. Change that number in your profile on the Body tab.</p>
    <div class="sh-acts"><button class="btn pri" data-x="close">Keep it going</button></div>`);
@@ -727,9 +727,9 @@ const waterOf = k => +(S.days[k] && S.days[k].water) || 0;
 function addWater(n, k = todayKey()) { const d = ensureDay(k), prev = +d.water || 0; d.water = Math.max(0, Math.min(30, prev + n)); if (!d.water) delete d.water; saveDay(k); render(); return prev; }
 function waterStreak() { let k = todayKey(), n = 0; if (waterOf(k) < wGoalW()) k = addDays(k, -1); while (waterOf(k) >= wGoalW() && n < 5000) { n++; k = addDays(k, -1); } return n; }
 function renderWater(k) { const w = waterOf(k), g = wGoalW(), el = $('#water'); if (!el) return;
-  el.innerHTML = `<div class="wt-h"><div><b class="d">Air</b><span class="num">${w}/${g} gelas</span></div><div class="wt-b"><button id="wt-m" aria-label="Kurang segelas"${w ? '' : ' disabled'}>−</button><button id="wt-p" class="pri" aria-label="Tambah segelas">+</button></div></div>
+  el.innerHTML = `<div class="wt-h"><div><b class="d">Water</b><span class="num">${w}/${g} glasses</span></div><div class="wt-b"><button id="wt-m" aria-label="One glass less"${w ? '' : ' disabled'}>−</button><button id="wt-p" class="pri" aria-label="Add a glass">+</button></div></div>
    <div class="glasses" aria-hidden="true">${Array.from({ length: Math.max(g, w) }, (_, i) => `<i class="${i < w ? 'on' : ''}"></i>`).join('')}</div>
-   <p class="note" style="margin:8px 2px 0">${w >= g ? `Sasaran air capai. Streak air ${waterStreak()} hari.` : `Tap + setiap kali habis segelas.`}</p>`;
+   <p class="note" style="margin:8px 2px 0">${w >= g ? `Water goal hit. Water streak: ${waterStreak()} day${waterStreak() === 1 ? '' : 's'}.` : `Tap + each time you finish a glass.`}</p>`;
   $('#wt-p').onclick = () => addWater(1, k); $('#wt-m').onclick = () => { if (waterOf(k)) addWater(-1, k); }; }
 
 /* ---------- weekly calorie bank ---------- */
@@ -744,19 +744,19 @@ function bank(k = todayKey()) {
   return { saved, spent, before, over, cover: Math.max(0, Math.min(over, before)), bal: before - over };
 }
 function renderBank(k) { const el = $('#bankrow'); if (!el) return; if (!bankOn() || k !== todayKey()) { el.innerHTML = ''; return; } const b = bank(k);
-  el.innerHTML = `<button class="bank" id="bk-open"><span class="ic">${ICON.bank}</span><span class="tx"><span class="nm">Bank minggu ni: <span class="num">${fmt(b.bal)}</span> kcal</span><span class="mt">${b.cover ? `Bank tanggung ${fmt(b.cover)} kcal lebihan hari ni` : b.bal < 0 ? 'Minggu ni dah lebih dari target' : 'Baki hari biasa disimpan untuk hujung minggu'}</span></span></button>`;
+  el.innerHTML = `<button class="bank" id="bk-open"><span class="ic">${ICON.bank}</span><span class="tx"><span class="nm">Weekly bank: <span class="num">${fmt(b.bal)}</span> kcal</span><span class="mt">${b.cover ? `Bank covers ${fmt(b.cover)} kcal of today's extra` : b.bal < 0 ? 'Over target for the week' : 'Weekday leftovers saved for the weekend'}</span></span></button>`;
   $('#bk-open').onclick = sheetBank; }
 function sheetBank() { const t = todayKey(), b = bank(t), rows = [];
   for (let d = monday(t); d <= t; d = addDays(d, 1)) { const has = S.days[d] && S.days[d].entries.length, diff = has ? tgt(d).kcal - sum(S.days[d].entries).kcal : 0;
-    let v = '–', c = 'var(--mute)', m = has ? '' : 'Tak log';
-    if (d === t) { m = 'Hari ni'; if (has && diff < 0) { v = '−' + fmt(-diff); c = 'var(--fat)'; } else if (has) m = 'Hari ni, dikira esok'; }
-    else if (has && !counts(d)) m = 'Log terlalu sikit, tak dikira';
-    else if (has) { if (diff >= 0) { v = '+' + fmt(Math.min(bankDay(), diff)); c = 'var(--pro)'; m = 'Disimpan'; } else { v = '−' + fmt(-diff); c = 'var(--fat)'; m = 'Guna bank'; } }
-    rows.push(`<div class="item"><span class="tx"><span class="nm">${esc(parseKey(d).toLocaleDateString('ms-MY', { weekday: 'long' }))}</span><span class="mt">${esc(m)}</span></span><b class="num" style="color:${c}">${v}</b></div>`); }
-  openSheet(head('Bank kalori', 'Tutup') + `<div class="card hero2"><div class="n num" style="color:${b.bal < 0 ? 'var(--fat)' : 'var(--accT)'}">${fmt(b.bal)}</div><div class="lbl">kcal dalam bank minggu ni</div>
-    <p class="note" style="margin:8px 0 0;font-size:14px">Setiap hari kau makan bawah target, sampai ${fmt(bankDay())} kcal masuk bank. Bila kau makan lebih (kenduri, makan luar), bank tanggung dulu. Bank kosong semula setiap Isnin, paling banyak ${fmt(BANK_CAP)} kcal.</p></div>
+    let v = '–', c = 'var(--mute)', m = has ? '' : 'Not logged';
+    if (d === t) { m = 'Today'; if (has && diff < 0) { v = '−' + fmt(-diff); c = 'var(--fat)'; } else if (has) m = 'Today, counted tomorrow'; }
+    else if (has && !counts(d)) m = 'Too little logged, not counted';
+    else if (has) { if (diff >= 0) { v = '+' + fmt(Math.min(bankDay(), diff)); c = 'var(--pro)'; m = 'Saved'; } else { v = '−' + fmt(-diff); c = 'var(--fat)'; m = 'Used bank'; } }
+    rows.push(`<div class="item"><span class="tx"><span class="nm">${esc(parseKey(d).toLocaleDateString('en-US', { weekday: 'long' }))}</span><span class="mt">${esc(m)}</span></span><b class="num" style="color:${c}">${v}</b></div>`); }
+  openSheet(head('Calorie bank', 'Close') + `<div class="card hero2"><div class="n num" style="color:${b.bal < 0 ? 'var(--fat)' : 'var(--accT)'}">${fmt(b.bal)}</div><div class="lbl">kcal in this week's bank</div>
+    <p class="note" style="margin:8px 0 0;font-size:14px">Every day you eat under target, up to ${fmt(bankDay())} kcal goes into the bank. When you eat more (a wedding, eating out), the bank covers it first. The bank resets every Monday and holds up to ${fmt(BANK_CAP)} kcal.</p></div>
     <div class="list" style="margin-top:10px">${rows.join('')}</div>
-    <p class="note">Hari dikira bila kau log sekurang-kurangnya 2 makanan atau separuh kalori. Tukar had harian dalam Settings.</p>`); }
+    <p class="note">A day counts when you log at least 2 meals or half your calories. Change the daily limit in Settings.</p>`); }
 
 /* ---------- mamak mode ---------- */
 const todayLeft = () => { const k = todayKey(), t = tgt(k), s = sum(day(k).entries); return { kcal: t.kcal - s.kcal, p: t.p - s.p }; };
@@ -766,11 +766,11 @@ function shopRank(shop, L) { const own = new Set();
     const s = (fit ? 2 : 0) + 3 * pd + (L.p > 10 ? Math.min(x.p, L.p) / Math.max(L.p, 1) : 0) - (x.kcal < 20 && L.kcal > 150 ? 1.5 : 0) - (fit ? 0 : x.kcal / 2000);
     return { ...x, fit, s }; }).sort((a, b) => b.s - a.s); }
 function sheetShop(id) { let cur = SHOPS.some(s => s[0] === id) ? id : SHOPS.some(s => s[0] === S.settings.shop) ? S.settings.shop : 'mamak', pool = [];
-  openSheet(head('Makan luar', 'Tutup') + `<div class="mchips" id="sh-t">${SHOPS.map(([k, l]) => `<button data-sh="${k}">${esc(l)}</button>`).join('')}</div><p class="note" id="sh-h" style="margin:0 6px 10px"></p><div class="list" id="sh-l"></div><p class="note">Yang muat dengan baki hari ni naik ke atas. Kalori anggaran kasar. Tap untuk log.</p>`, () => {
+  openSheet(head('Eating out', 'Close') + `<div class="mchips" id="sh-t">${SHOPS.map(([k, l]) => `<button data-sh="${k}">${esc(l)}</button>`).join('')}</div><p class="note" id="sh-h" style="margin:0 6px 10px"></p><div class="list" id="sh-l"></div><p class="note">Dishes that fit what's left today go to the top. Calories are rough estimates. Tap to log.</p>`, () => {
     const draw = () => { if (S.settings.shop !== cur) { S.settings.shop = cur; saveSettings(); } for (const b of $$('#sh-t button')) b.classList.toggle('on', b.dataset.sh === cur);
       const L = todayLeft(); pool = shopRank(SHOPS.find(s => s[0] === cur), L);
-      $('#sh-h').innerHTML = L.kcal > 0 ? `Baki hari ni <b>${fmt(L.kcal)} kcal</b>, protein lagi <b>${n0(Math.max(0, L.p))} g</b>` : `Kalori hari ni dah habis${bankOn() && bank().bal > 0 ? `, tapi bank minggu ni ada <b>${fmt(bank().bal)} kcal</b>` : ''}`;
-      $('#sh-l').innerHTML = pool.map((x, i) => `<button class="item" data-si="${i}"><span class="ic ${x.fit ? 'manual' : 'food'}">${x.fit ? ICON.check : ICON.food}</span><span class="tx"><span class="nm">${esc(x.name)}</span><span class="mt">${esc(x.serving)} · ${x.fit ? 'muat' : 'lebih dari baki'}</span></span><span class="kc num">${fmt(x.kcal)}<small>P ${n0(x.p)} g</small></span></button>`).join(''); };
+      $('#sh-h').innerHTML = L.kcal > 0 ? `<b>${fmt(L.kcal)} kcal</b> left today, <b>${n0(Math.max(0, L.p))} g</b> protein to go` : `Today's calories are used up${bankOn() && bank().bal > 0 ? `, but this week's bank has <b>${fmt(bank().bal)} kcal</b>` : ''}`;
+      $('#sh-l').innerHTML = pool.map((x, i) => `<button class="item" data-si="${i}"><span class="ic ${x.fit ? 'manual' : 'food'}">${x.fit ? ICON.check : ICON.food}</span><span class="tx"><span class="nm">${esc(x.name)}</span><span class="mt">${esc(x.serving)} · ${x.fit ? 'fits' : 'over what is left'}</span></span><span class="kc num">${fmt(x.kcal)}<small>P ${n0(x.p)} g</small></span></button>`).join(''); };
     $('#sh-t').onclick = e => { const b = e.target.closest('[data-sh]'); if (b) { cur = b.dataset.sh; draw(); } };
     $('#sh-l').onclick = e => { const b = e.target.closest('[data-si]'); const x = b && pool[+b.dataset.si]; if (x) { S.sel = todayKey(); sheetQty(x, defMeal()); } };
     draw(); }); }
@@ -827,7 +827,7 @@ function readPart(p) { const x = {}; let t = ' ' + p + ' ', m;
   if ((m = t.match(/(\d+(?:\.\d+)?)\s*(kcal|kal|cal|calories|kalori)\b/))) { x.kcal = +m[1]; t = t.replace(m[0], ' '); }
   if ((m = t.match(/(\d+(?:\.\d+)?)\s*g?\s*(p|protein)\b/))) { x.p = +m[1]; t = t.replace(m[0], ' '); }
   const { q, t: rest } = qtyOf(t), qt = toks(rest), nm = toks(rest.replace(/[^a-z0-9\s]/g, ' ')).join(' ');
-  if (x.kcal != null) { const it = toItem({ name: nm ? cap1(nm) : 'Makanan', serving: '1 serving', kcal: x.kcal, p: x.p || 0, c: 0, f: 0 }, {}); it.src = 'manual'; it.custom = true; return { item: it }; }
+  if (x.kcal != null) { const it = toItem({ name: nm ? cap1(nm) : 'Food', serving: '1 serving', kcal: x.kcal, p: x.p || 0, c: 0, f: 0 }, {}); it.src = 'manual'; it.custom = true; return { item: it }; }
   if (!qt.length) return {};
   const r = bestFood(qt); if (!r) return { unknown: nm };
   const it = toItem(r.f, q); it.alts = r.alts; if (!r.sure) { it.unsure = true; it.showAlts = r.alts.length > 0; } return { item: it }; }
@@ -848,119 +848,120 @@ const md = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<b
 function push(m) { m.id = m.id || uid(); m.t = m.t || Date.now(); chat.push(m); chatSave(); drawChat(); return m; }
 function bot(m) { typing++; drawChat(); setTimeout(() => { typing = Math.max(0, typing - 1); push({ who: 'bot', ...m }); }, BOT_DELAY); }
 function me(text) { push({ who: 'me', text: String(text).slice(0, 400) }); handle(text); }
-const dayLbl = k => k === todayKey() ? 'Hari ni' : k === addDays(todayKey(), -1) ? 'Semalam' : parseKey(k).toLocaleDateString('ms-MY', { weekday: 'short', day: 'numeric', month: 'short' });
+const dayLbl = k => k === todayKey() ? 'Today' : k === addDays(todayKey(), -1) ? 'Yesterday' : parseKey(k).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
 const qtyLbl = it => it.unit === '100g' ? `${n0(it.mult * 100)} g` : it.mult === 1 ? it.serving : `${n1(it.mult)} × ${it.serving}`;
 const itM = it => ({ kcal: n0(it.base.kcal * it.mult), p: n1(it.base.p * it.mult), c: n1(it.base.c * it.mult), f: n1(it.base.f * it.mult) });
 function fitLine(kcal, p) { const L = todayLeft(), after = L.kcal - kcal, b = bankOn() ? bank() : null;
-  if (after >= 0) return `<div class="fit ok">Muat. Lepas ni baki ${fmt(after)} kcal${L.p > 0 ? `, protein lagi ${n0(Math.max(0, L.p - p))} g` : ''}.</div>`;
+  if (after >= 0) return `<div class="fit ok">Fits. ${fmt(after)} kcal left after this${L.p > 0 ? `, ${n0(Math.max(0, L.p - p))} g protein to go` : ''}.</div>`;
   const cov = b && b.bal > 0 ? Math.min(b.bal, -after - Math.max(0, -L.kcal)) : 0;
-  return `<div class="fit no">Ni lebih ${fmt(-after)} kcal dari baki hari ni.${cov > 0 ? ` Bank minggu ni boleh tanggung ${fmt(cov)} kcal.` : ''}</div>`; }
+  return `<div class="fit no">This is ${fmt(-after)} kcal over what's left today.${cov > 0 ? ` This week's bank can cover ${fmt(cov)} kcal.` : ''}</div>`; }
 function cardHTML(m, i) { const c = m.card, open = c.status === 'open', tot = sum(c.items.map(itM));
   const rows = c.items.map((it, j) => { const v = itM(it);
-    return `<div class="ci"><div class="ct"><b>${esc(it.name)}</b><small>${esc(qtyLbl(it))} · P ${n0(v.p)} g${it.guess ? ' · anggaran' : ''}</small>${open && it.alts && it.alts.length ? (it.showAlts ? `<div class="alts"><span>Atau:</span>${it.alts.map((a, x) => `<button data-op="alt" data-j="${j}" data-x="${x}">${esc(a.name)}</button>`).join('')}</div>` : `<button class="lnk" data-op="alts" data-j="${j}">Bukan ni?</button>`) : ''}</div>
-      <div class="cr"><b class="num">${fmt(v.kcal)}</b><small>kcal</small>${open ? `<div class="st"><button data-op="dec" data-j="${j}" aria-label="Kurang ${esc(it.name)}">−</button><button data-op="inc" data-j="${j}" aria-label="Tambah ${esc(it.name)}">+</button></div>` : ''}</div>${open ? `<button class="rm" data-op="del" data-j="${j}" aria-label="Buang ${esc(it.name)}">×</button>` : ''}</div>`; }).join('');
-  const foot = open ? `<div class="ctot"><span>Jumlah</span><b class="num">${fmt(tot.kcal)} kcal</b></div>${fitLine(tot.kcal, tot.p)}<div class="cmeal">${MEALS.map(([k, l]) => `<button data-op="meal" data-m="${k}" class="${k === c.meal ? 'on' : ''}">${l}</button>`).join('')}</div><div class="cb"><button class="btn pri sm" data-op="ok">${ICON.check}Masukkan</button><button class="btn ghost sm" data-op="no">Batal</button></div>`
-    : `<div class="stat">${c.status === 'done' ? `${ICON.check}Dah masuk ${esc(mealName(c.meal))} · ${fmt(tot.kcal)} kcal` : 'Tak dimasukkan'}</div>`;
+    return `<div class="ci"><div class="ct"><b>${esc(it.name)}</b><small>${esc(qtyLbl(it))} · P ${n0(v.p)} g${it.guess ? ' · estimate' : ''}</small>${open && it.alts && it.alts.length ? (it.showAlts ? `<div class="alts"><span>Or:</span>${it.alts.map((a, x) => `<button data-op="alt" data-j="${j}" data-x="${x}">${esc(a.name)}</button>`).join('')}</div>` : `<button class="lnk" data-op="alts" data-j="${j}">Not this?</button>`) : ''}</div>
+      <div class="cr"><b class="num">${fmt(v.kcal)}</b><small>kcal</small>${open ? `<div class="st"><button data-op="dec" data-j="${j}" aria-label="Less ${esc(it.name)}">−</button><button data-op="inc" data-j="${j}" aria-label="More ${esc(it.name)}">+</button></div>` : ''}</div>${open ? `<button class="rm" data-op="del" data-j="${j}" aria-label="Remove ${esc(it.name)}">×</button>` : ''}</div>`; }).join('');
+  const foot = open ? `<div class="ctot"><span>Total</span><b class="num">${fmt(tot.kcal)} kcal</b></div>${fitLine(tot.kcal, tot.p)}<div class="cmeal">${MEALS.map(([k, l]) => `<button data-op="meal" data-m="${k}" class="${k === c.meal ? 'on' : ''}">${l}</button>`).join('')}</div><div class="cb"><button class="btn pri sm" data-op="ok">${ICON.check}Log it</button><button class="btn ghost sm" data-op="no">Cancel</button></div>`
+    : `<div class="stat">${c.status === 'done' ? `${ICON.check}Logged to ${esc(mealName(c.meal))} · ${fmt(tot.kcal)} kcal` : 'Not logged'}</div>`;
   return `<div class="ccard ${esc(c.status)}" data-cc="${i}">${rows}${foot}</div>`; }
 function msgHTML(m, i) {
-  if (m.who === 'me') return `<div class="msg me">${m.thumb ? `<img class="snap" src="${esc(m.thumb)}" alt="Gambar makanan">` : m.photo ? `<div class="bub">${ICON.photo} Gambar makanan</div>` : ''}${m.text ? `<div class="bub">${esc(m.text)}</div>` : ''}</div>`;
+  if (m.who === 'me') return `<div class="msg me">${m.thumb ? `<img class="snap" src="${esc(m.thumb)}" alt="Food photo">` : m.photo ? `<div class="bub">${ICON.photo} Food photo</div>` : ''}${m.text ? `<div class="bub">${esc(m.text)}</div>` : ''}</div>`;
   const acts = (m.acts || []).length ? `<div class="acts">${m.acts.map((a, j) => `<button class="act${a.p ? ' pri' : ''}" data-mi="${i}" data-ai="${j}"${a.done ? ' disabled' : ''}>${esc(a.l)}</button>`).join('')}</div>` : '';
   return `<div class="msg bot"><span class="av">${ICON.spark}</span><div class="bw">${m.text ? `<div class="bub">${md(m.text)}</div>` : ''}${m.card ? cardHTML(m, i) : ''}${acts}</div></div>`; }
 function drawChat(scroll = true) { const el = $('#msgs'); if (!el) return; let last = '', h = '';
   chat.forEach((m, i) => { const k = keyOf(new Date(m.t)); if (k !== last) { h += `<div class="dsep"><span>${esc(dayLbl(k))}</span></div>`; last = k; } h += msgHTML(m, i); });
-  if (typing > 0) h += `<div class="msg bot"><span class="av">${ICON.spark}</span><div class="bw"><div class="bub typing" aria-label="Nutrio sedang menaip"><i></i><i></i><i></i></div></div></div>`;
+  if (typing > 0) h += `<div class="msg bot"><span class="av">${ICON.spark}</span><div class="bw"><div class="bub typing" aria-label="Nutrio is typing"><i></i><i></i><i></i></div></div></div>`;
   el.innerHTML = h; renderChatSum();
   if (scroll && S.view === 'chat') (window.requestAnimationFrame || setTimeout)(() => window.scrollTo(0, document.documentElement.scrollHeight)); }
 function renderChatSum() { const el = $('#c-sum'); if (!el) return; const k = todayKey(), t = tgt(k), s = sum(day(k).entries), left = t.kcal - s.kcal, pct = Math.min(100, Math.max(0, s.kcal / t.kcal * 100));
   const b = bankOn() ? bank(k) : null, M = [['P', s.p, t.p, 'pro'], ['C', s.c, t.c, 'carb'], ['F', s.f, t.f, 'fat']];
-  el.innerHTML = `<div class="cs-a"><span class="cs-l">${left >= 0 ? 'Baki hari ni' : 'Lebih hari ni'}</span><b class="num">${fmt(Math.abs(left))}</b><span class="cs-u">kcal</span></div>
+  el.innerHTML = `<div class="cs-a"><span class="cs-l">${left >= 0 ? 'Left today' : 'Over today'}</span><b class="num">${fmt(Math.abs(left))}</b><span class="cs-u">kcal</span></div>
    <div class="cs-b">${M.map(([n, v, g, c]) => `<div><span style="color:var(--${c})">${n}</span><i><em style="width:${Math.min(100, v / Math.max(g, 1) * 100)}%;background:var(--${c})"></em></i><small class="num">${n0(v)}/${n0(g)}</small></div>`).join('')}
     <div class="cs-x"><span class="num">${ICON.drop}${waterOf(k)}/${wGoalW()}</span>${b ? `<span class="num">${ICON.bank}${fmt(b.bal)}</span>` : ''}</div></div>
    <div class="cs-bar"><i style="width:${pct}%"></i></div>`; }
 
 /* ---------- chat: replies ---------- */
-const hello = () => { const h = new Date().getHours(); return h < 5 ? 'Lewat malam dah!' : h < 12 ? 'Selamat pagi!' : h < 15 ? 'Selamat tengah hari!' : h < 19 ? 'Selamat petang!' : 'Selamat malam!'; };
+const hello = () => { const h = new Date().getHours(); return h < 5 ? 'Up late!' : h < 12 ? 'Good morning!' : h < 18 ? 'Good afternoon!' : 'Good evening!'; };
 const pick = a => a[Math.floor(Math.random() * a.length)];
-const HELP = 'Kau boleh taip macam ni:\n• **nasi lemak telur + teh o ais**\n• **2 roti canai, kopi o** (boleh tulis kuantiti)\n• **burger 450kcal 25p** (nombor sendiri)\n• **berat 74.6**\n• **workout hari ni** atau **rest day**\n• **minum air 2 gelas**\n• **baki**, **cadang makan**, **makan luar**, **bank**, **streak**\n• **sama macam semalam**, **undo**\nAtau tekan kamera untuk snap gambar makanan atau menu.';
+const HELP = 'You can type things like:\n• **nasi lemak telur + teh o ais**\n• **2 roti canai, kopi o** (quantities work)\n• **burger 450kcal 25p** (your own numbers)\n• **weight 74.6** or **berat 74.6**\n• **workout today** or **rest day**\n• **2 glasses of water**\n• **left**, **suggest**, **eat out**, **bank**, **streak**\n• **same as yesterday**, **undo**\nOr tap the camera to snap a meal or a menu.';
 function sumMsg() { const k = todayKey(), t = tgt(k), s = sum(day(k).entries), L = t.kcal - s.kcal, P = t.p - s.p, b = bankOn() ? bank(k) : null;
   const n = day(k).entries.length;
-  return { text: `${n ? `Hari ni dah **${fmt(s.kcal)} / ${fmt(t.kcal)} kcal**.` : 'Belum ada apa-apa dilog hari ni.'} ${L >= 0 ? `Baki **${fmt(L)} kcal**` : `Dah lebih **${fmt(-L)} kcal**`}, protein ${P > 0 ? `lagi **${n0(P)} g**` : '**dah capai**'}.\nCarbs ${n0(s.c)}/${n0(t.c)} g · Fat ${n0(s.f)}/${n0(t.f)} g · Air ${waterOf(k)}/${wGoalW()} gelas${b ? `\nBank minggu ni: **${fmt(b.bal)} kcal**${b.cover ? ` (tanggung ${fmt(b.cover)} kcal hari ni)` : ''}` : ''}`,
-    acts: [{ l: 'Cadang makan', a: 'say', d: 'cadang makan', p: true }, { l: 'Buka Today', a: 'go', d: 'today' }] }; }
+  return { text: `${n ? `Today so far: **${fmt(s.kcal)} / ${fmt(t.kcal)} kcal**.` : 'Nothing logged today yet.'} ${L >= 0 ? `**${fmt(L)} kcal** left` : `**${fmt(-L)} kcal** over`}, protein ${P > 0 ? `**${n0(P)} g** to go` : '**goal hit**'}.\nCarbs ${n0(s.c)}/${n0(t.c)} g · Fat ${n0(s.f)}/${n0(t.f)} g · Water ${waterOf(k)}/${wGoalW()} glasses${b ? `\nWeekly bank: **${fmt(b.bal)} kcal**${b.cover ? ` (covering ${fmt(b.cover)} kcal today)` : ''}` : ''}`,
+    acts: [{ l: 'Suggest food', a: 'say', d: 'suggest', p: true }, { l: 'Open Today', a: 'go', d: 'today' }] }; }
 function suggestMsg() { S.sel = todayKey(); const L = nxLeft(), list = nxRank(L).slice(0, 3);
-  if (!list.length) return { text: 'Tak ada makanan dalam senarai yang muat dengan baki sekarang. Kalau lapar, pilih sayur atau air kosong dulu.', acts: [{ l: 'Makan luar', a: 'say', d: 'makan luar' }] };
-  return { text: L.kcal <= 50 ? 'Kalori hari ni dah capai. Kalau lapar juga, ni yang paling ringan:' : `Baki **${fmt(L.kcal)} kcal**${L.p > 0 ? `, protein lagi **${n0(L.p)} g**` : ''}. Untuk ${nxSlotName()}, cuba:`,
-    acts: [...list.map(x => ({ l: `${x.name} · ${fmt(x.kcal)}`, a: 'pick', d: fdOf(x) })), { l: 'Makan luar?', a: 'say', d: 'makan luar' }] }; }
+  if (!list.length) return { text: "Nothing in your list fits what's left right now. If you're hungry, go for veggies or plain water first.", acts: [{ l: 'Eating out', a: 'say', d: 'eat out' }] };
+  return { text: L.kcal <= 50 ? "You've hit today's calories. If you're still hungry, these are the lightest:" : `**${fmt(L.kcal)} kcal** left${L.p > 0 ? `, **${n0(L.p)} g** protein to go` : ''}. For ${nxSlotName()}, try:`,
+    acts: [...list.map(x => ({ l: `${x.name} · ${fmt(x.kcal)}`, a: 'pick', d: fdOf(x) })), { l: 'Eating out?', a: 'say', d: 'eat out' }] }; }
 function shopMsg(id) { const shop = SHOPS.find(s => s[0] === id);
-  if (!shop) return { text: 'Kedai jenis apa?', acts: SHOPS.map(s => ({ l: s[1], a: 'say', d: s[1].toLowerCase() })) };
+  if (!shop) return { text: 'What kind of place?', acts: SHOPS.map(s => ({ l: s[1], a: 'say', d: s[1].toLowerCase() })) };
   const L = todayLeft(), r = shopRank(shop, L), top = r.slice(0, 3), b = bankOn() ? bank() : null;
-  return { text: `**${shop[1]}**: yang paling ngam dengan baki kau (${fmt(Math.max(0, L.kcal))} kcal${L.p > 0 ? `, protein lagi ${n0(L.p)} g` : ''}):${top.some(x => x.fit) ? '' : `\nSemua lebih dari baki hari ni.${b && b.bal > 0 ? ` Bank minggu ni ada ${fmt(b.bal)} kcal.` : ''}`}`,
-    acts: [...top.map(x => ({ l: `${x.name} · ${fmt(x.kcal)}`, a: 'pick', d: fdOf(x) })), { l: 'Tengok semua menu', a: 'shop', d: shop[0], p: true }] }; }
+  return { text: `**${shop[1]}**: best fits for what you have left (${fmt(Math.max(0, L.kcal))} kcal${L.p > 0 ? `, ${n0(L.p)} g protein to go` : ''}):${top.some(x => x.fit) ? '' : `\nEverything is over what's left today.${b && b.bal > 0 ? ` This week's bank has ${fmt(b.bal)} kcal.` : ''}`}`,
+    acts: [...top.map(x => ({ l: `${x.name} · ${fmt(x.kcal)}`, a: 'pick', d: fdOf(x) })), { l: 'See full menu', a: 'shop', d: shop[0], p: true }] }; }
+const dz = n => `${n} day${n === 1 ? '' : 's'}`;
 function streakMsg() { const st = streak(), W = wStreak(), ws = waterStreak();
-  return { text: `Streak log: **${st} hari**${counts(todayKey()) ? '' : ' (log hari ni untuk sambung)'}.\nWorkout minggu ni: **${W.cur}/${W.g}**, streak minggu ${W.n}.\nStreak air: **${ws} hari**.`, acts: [{ l: 'Tengok streak', a: 'streak', p: true }] }; }
-function bankMsg() { if (!bankOn()) return { text: 'Bank kalori sedang ditutup. Hidupkan dalam Settings.', acts: [{ l: 'Buka Settings', a: 'go', d: 'set' }] };
-  const b = bank(); return { text: `Bank minggu ni: **${fmt(b.bal)} kcal**.${b.cover ? ` Hari ni bank tanggung ${fmt(b.cover)} kcal.` : ''}\nSetiap hari kau makan bawah target, sampai ${fmt(bankDay())} kcal disimpan. Guna masa kenduri atau makan luar. Bank kosong semula hari Isnin.`, acts: [{ l: 'Tengok bank', a: 'bank', p: true }] }; }
+  return { text: `Log streak: **${dz(st)}**${counts(todayKey()) ? '' : ' (log today to keep it going)'}.\nWorkouts this week: **${W.cur}/${W.g}**, week streak ${W.n}.\nWater streak: **${dz(ws)}**.`, acts: [{ l: 'See streaks', a: 'streak', p: true }] }; }
+function bankMsg() { if (!bankOn()) return { text: 'The calorie bank is off. Turn it on in Settings.', acts: [{ l: 'Open Settings', a: 'go', d: 'set' }] };
+  const b = bank(); return { text: `Weekly bank: **${fmt(b.bal)} kcal**.${b.cover ? ` Today the bank covers ${fmt(b.cover)} kcal.` : ''}\nEvery day you eat under target, up to ${fmt(bankDay())} kcal is saved. Use it for weddings or eating out. The bank resets on Monday.`, acts: [{ l: 'See bank', a: 'bank', p: true }] }; }
 function cardMsg(items, meal, text) { return { text, card: { day: todayKey(), meal: meal || mealOfTime(Date.now()), items, status: 'open' } }; }
 
 /* ---------- chat: what did they say ---------- */
-const WATER_RE = /\b(air kosong|air putih|air masak|air mineral|plain water|water|minum air)\b/;
+const WATER_RE = /\b(air kosong|air putih|air masak|air mineral|plain water|water|minum air|drank water|drink water)\b/;
 function handle(raw) { const t = norm(raw).trim(), k = todayKey(), words = t.split(' ').length; let m; S.sel = k;
   if (!t) return;
   if (/^(help|tolong|bantuan|\?|apa (kau|boleh) buat|macam ?mana|cara guna)/.test(t)) return bot({ text: HELP });
-  if (words <= 3 && /^(hi|hai|hello|helo|hey|yo|assalamualaikum|salam|morning|selamat)\b/.test(t)) return bot({ text: `${hello()} Nak log apa?`, acts: [{ l: 'Baki hari ni', a: 'say', d: 'baki hari ni' }, { l: 'Cadang makan', a: 'say', d: 'cadang makan' }] });
-  if (words <= 3 && /^(thanks|thank you|terima kasih|tq|ty|tenkiu|thx|ok|okay|baik|noted|nice|mantap|best|good)\b/.test(t)) return bot({ text: pick(['Sama-sama. Teruskan!', 'Baik. Aku ada kat sini bila perlu.', 'Ok! Jumpa masa makan nanti.']) });
+  if (words <= 3 && /^(hi|hai|hello|helo|hey|yo|assalamualaikum|salam|morning|selamat)\b/.test(t)) return bot({ text: `${hello()} What are we logging?`, acts: [{ l: 'Left today', a: 'say', d: 'left today' }, { l: 'Suggest food', a: 'say', d: 'suggest' }] });
+  if (words <= 3 && /^(thanks|thank you|terima kasih|tq|ty|tenkiu|thx|ok|okay|baik|noted|nice|mantap|best|good)\b/.test(t)) return bot({ text: pick(['Anytime. Keep it up!', 'Got it. I am here when you need me.', 'Ok! See you at the next meal.']) });
   if (/^(undo|batal|buang (yang )?(tadi|last|terakhir)|padam (yang )?(tadi|last|terakhir)|silap)$/.test(t)) return undoLast();
   if ((m = t.match(/\b(?:berat|weight|timbang|wt)\b\D{0,12}(\d{2,3}(?:\.\d+)?)/) || t.match(/^(\d{2,3}(?:\.\d+)?)\s*kg$/))) return logWeight(+m[1]);
   if (/\bbank\b/.test(t)) return bot(bankMsg());
   if (WATER_RE.test(t) || /^(\+?\d+\s*(gelas|glass|glasses|cawan)?\s*)?air(\s*\+?\d+\s*(gelas|glass|glasses|cawan)?)?$/.test(t)) {
     let n = 1; if ((m = t.match(/(\d+)/))) n = +m[1]; else for (const [w, v] of Object.entries(NUMW)) if (v >= 1 && new RegExp('(^|\\s)' + w + '(\\s|$)').test(t)) { n = v; break; }
-    if (/\b(kurang|tolak|buang|minus|salah)\b|^-/.test(t)) n = -n; return logWater(Math.max(-30, Math.min(20, n))); }
+    if (/\b(kurang|tolak|buang|minus|salah|less|remove)\b|^-/.test(t)) n = -n; return logWater(Math.max(-30, Math.min(20, n))); }
   if (/(rest day|hari rehat|\brehat\b|off day|tak (pergi )?(gym|workout|exercise)|cuti gym|no workout)/.test(t)) return setType('rest');
   if (/\b(workout|gym|senaman|bersenam|exercise|training|jogging|lari|run|running|futsal|badminton|berenang|swim|leg day|push day|pull day)\b/.test(t) && !/\b(makan|minum)\b/.test(t)) return setType('workout');
-  if (/(sama (macam|mcm|cam|mcam) semalam|copy (yesterday|semalam)|same as yesterday|ulang semalam)/.test(t)) return copyMsg();
+  if (/(sama (macam|mcm|cam|mcam) semalam|copy (yesterday|semalam)|same as yesterday|ulang semalam|repeat yesterday)/.test(t)) return copyMsg();
   if (/\bstreak\b/.test(t)) return bot(streakMsg());
-  if ((m = t.match(/\b(mamak|kopitiam|nasi campur|campur|gerai|warung|makan luar|kedai|restoran)\b/))) { const rest = toks(t.replace(/\b(mamak|kopitiam|nasi campur|campur|gerai|warung|makan luar|kedai|restoran|luar|mode|mod|menu|apa|ok|sesuai|best|ngam|pergi|kat|pagi)\b/g, ' '));
-    if (!rest.length) return bot(shopMsg({ mamak: 'mamak', kopitiam: 'kopitiam', 'nasi campur': 'campur', campur: 'campur', gerai: 'gerai', warung: 'gerai' }[m[1]] || (/\b(gerai|warung)\b/.test(t) ? 'gerai' : null))); }
-  if (/(cadang|suggest|nak makan apa|makan apa|idea makan|recommend|lapar|apa (patut|boleh|nak) makan)/.test(t)) return bot(suggestMsg());
-  if (/(baki|lagi berapa|berapa lagi|\bleft\b|summary|ringkasan|status|macam mana hari|dah makan berapa|total|kira kalori)/.test(t)) return bot(sumMsg());
+  if ((m = t.match(/\b(mamak|kopitiam|nasi campur|mixed rice|campur|breakfast stall|gerai|warung|stall|hawker|makan luar|eat out|eating out|kedai|restoran|restaurant)\b/))) { const rest = toks(t.replace(/\b(mamak|kopitiam|nasi campur|mixed rice|campur|breakfast stall|gerai|warung|stall|hawker|makan luar|eat out|eating out|kedai|restoran|restaurant|luar|mode|mod|menu|apa|ok|sesuai|best|ngam|pergi|kat|pagi|at|what|good|go)\b/g, ' '));
+    if (!rest.length) return bot(shopMsg({ mamak: 'mamak', kopitiam: 'kopitiam', 'nasi campur': 'campur', 'mixed rice': 'campur', campur: 'campur', 'breakfast stall': 'gerai', gerai: 'gerai', warung: 'gerai', stall: 'gerai' }[m[1]] || (/\b(gerai|warung|stall)\b/.test(t) ? 'gerai' : null))); }
+  if (/(cadang|suggest|nak makan apa|makan apa|idea makan|recommend|lapar|apa (patut|boleh|nak) makan|what (should|can|to) i eat|what to eat|hungry|ideas?)/.test(t)) return bot(suggestMsg());
+  if (/(baki|lagi berapa|berapa lagi|\bleft\b|summary|ringkasan|status|macam mana hari|dah makan berapa|total|kira kalori|how am i doing|remaining)/.test(t)) return bot(sumMsg());
   if (/^(snap|gambar|photo|foto|camera|kamera|scan)\b/.test(t)) return startSnap();
   if ((m = t.match(/^(?:buka|open|pergi|go|tunjuk|show)\s+(today|hari ni|stats|statistik|body|badan|foods|my foods|makanan saya|settings|setting|tetapan)/))) {
     return go({ today: 'today', 'hari ni': 'today', stats: 'stats', statistik: 'stats', body: 'body', badan: 'body', foods: 'foods', 'my foods': 'foods', 'makanan saya': 'foods', settings: 'set', setting: 'set', tetapan: 'set' }[m[1]]); }
   const r = parseFood(raw);
-  if (r.items.length) bot(cardMsg(r.items, r.meal, r.items.some(i => i.unsure) ? 'Aku rasa ni maksud kau. Tukar kalau salah:' : r.items.some(i => i.custom) ? 'Ok, guna nombor kau:' : pick(['Ni yang aku faham:', 'Baik, ni dia:', 'Ok, betul ni?'])));
-  for (const u of r.unknown) bot({ text: `Aku tak kenal "${u}" lagi. Nak simpan sebagai makanan baru? Lepas tu aku ingat.`, acts: [{ l: 'Simpan makanan baru', a: 'newFood', d: { name: cap1(u) }, p: true }, { l: 'Key in sekali ni', a: 'keyIn', d: { name: cap1(u) } }] });
-  if (!r.items.length && !r.unknown.length) bot({ text: 'Hmm, aku tak berapa faham. Cuba macam **nasi lemak telur + teh o ais**, **berat 74.6** atau **minum air**.', acts: [{ l: 'Apa boleh taip?', a: 'say', d: 'tolong' }] }); }
-function undoLast() { const k = todayKey(), d = S.days[k]; if (!d || !d.entries.length) return bot({ text: 'Tak ada apa-apa dilog hari ni untuk dibuang.' });
+  if (r.items.length) bot(cardMsg(r.items, r.meal, r.items.some(i => i.unsure) ? 'I think you mean this. Swap it if I got it wrong:' : r.items.some(i => i.custom) ? 'Ok, using your numbers:' : pick(['Here is what I got:', 'Got it, here you go:', 'Ok, is this right?'])));
+  for (const u of r.unknown) bot({ text: `I don't know "${u}" yet. Save it as a new food? Then I'll remember it.`, acts: [{ l: 'Save new food', a: 'newFood', d: { name: cap1(u) }, p: true }, { l: 'Key in once', a: 'keyIn', d: { name: cap1(u) } }] });
+  if (!r.items.length && !r.unknown.length) bot({ text: "Hmm, I didn't quite get that. Try something like **nasi lemak telur + teh o ais**, **weight 74.6** or **1 glass of water**.", acts: [{ l: 'What can I type?', a: 'say', d: 'help' }] }); }
+function undoLast() { const k = todayKey(), d = S.days[k]; if (!d || !d.entries.length) return bot({ text: 'Nothing logged today to remove.' });
   const e = [...d.entries].sort((a, b) => b.t - a.t)[0]; d.entries = d.entries.filter(x => x.id !== e.id); saveDay(k); render();
-  bot({ text: `Dah buang **${e.name || 'Meal'}** (${fmt(e.kcal)} kcal).`, acts: [{ l: 'Pulangkan', a: 'restore', d: { k, e }, once: true }] }); }
-function logWeight(v) { if (!(v >= 20 && v <= 400)) return bot({ text: 'Berat tu nampak pelik. Taip dalam kg, contoh **berat 74.6**.' });
+  bot({ text: `Removed **${e.name || 'Meal'}** (${fmt(e.kcal)} kcal).`, acts: [{ l: 'Put it back', a: 'restore', d: { k, e }, once: true }] }); }
+function logWeight(v) { if (!(v >= 20 && v <= 400)) return bot({ text: 'That weight looks off. Type it in kg, like **weight 74.6**.' });
   const k = todayKey(), d = ensureDay(k), prev = d.weight || null; d.weight = n1(v); saveDay(k); render(); const a = avg7(k);
-  bot({ text: `Berat **${n1(v)} kg** disimpan untuk hari ni.${a != null ? ` Purata 7 hari: **${n1(a)} kg**.` : ''}`, acts: [{ l: 'Undo', a: 'undoW', d: { k, prev }, once: true }, { l: 'Buka Body', a: 'go', d: 'body' }] }); }
+  bot({ text: `Saved **${n1(v)} kg** for today.${a != null ? ` 7-day average: **${n1(a)} kg**.` : ''}`, acts: [{ l: 'Undo', a: 'undoW', d: { k, prev }, once: true }, { l: 'Open Body', a: 'go', d: 'body' }] }); }
 function setType(ty) { const k = todayKey(), d = ensureDay(k), prev = d.type || null; d.type = ty; saveDay(k); render(); const W = wStreak();
-  bot({ text: ty === 'workout' ? `Hari ni hari **workout**. Workout minggu ni **${W.cur}/${W.g}**.${isSingle() ? '' : ` Target naik ke ${fmt(tgt(k).kcal)} kcal.`}` : `Ok, hari ni **rest day**.${isSingle() ? '' : ` Target ${fmt(tgt(k).kcal)} kcal.`}`, acts: [{ l: 'Undo', a: 'undoType', d: { k, prev }, once: true }] }); }
-function logWater(n) { const k = todayKey(), prev = waterOf(k); if (n < 0 && !prev) return bot({ text: 'Air hari ni masih 0 gelas.' }); addWater(n, k); const w = waterOf(k), g = wGoalW();
-  bot({ text: `Air hari ni **${w}/${g} gelas**.${w >= g && prev < g ? ` Sasaran air capai! Streak air ${waterStreak()} hari.` : w < g ? ` Lagi ${g - w} gelas.` : ''}`, acts: [{ l: 'Undo', a: 'undoWater', d: { k, prev }, once: true }, { l: '+1 gelas', a: 'say', d: '+1 air' }] }); }
-function copyMsg() { const k = todayKey(); if (day(k).entries.length) return bot({ text: 'Hari ni dah ada makanan dilog. Aku tak salin semalam supaya tak jadi dua kali.' });
-  const r = copyY(k); if (!r) return bot({ text: 'Semalam tak ada makanan dilog untuk disalin.' });
-  bot({ text: `Dah salin **${r.n} makanan** dari semalam (${fmt(r.kcal)} kcal).`, acts: [{ l: 'Undo', a: 'undoAdd', d: { k, ids: r.ids }, once: true }] }); }
+  bot({ text: ty === 'workout' ? `Today is a **workout** day. Workouts this week: **${W.cur}/${W.g}**.${isSingle() ? '' : ` Target goes up to ${fmt(tgt(k).kcal)} kcal.`}` : `Ok, today is a **rest day**.${isSingle() ? '' : ` Target is ${fmt(tgt(k).kcal)} kcal.`}`, acts: [{ l: 'Undo', a: 'undoType', d: { k, prev }, once: true }] }); }
+function logWater(n) { const k = todayKey(), prev = waterOf(k); if (n < 0 && !prev) return bot({ text: 'Water is still at 0 glasses today.' }); addWater(n, k); const w = waterOf(k), g = wGoalW();
+  bot({ text: `Water today: **${w}/${g} glasses**.${w >= g && prev < g ? ` Water goal hit! Water streak: ${dz(waterStreak())}.` : w < g ? ` ${g - w} more to go.` : ''}`, acts: [{ l: 'Undo', a: 'undoWater', d: { k, prev }, once: true }, { l: '+1 glass', a: 'say', d: '+1 water' }] }); }
+function copyMsg() { const k = todayKey(); if (day(k).entries.length) return bot({ text: "You've already logged food today, so I won't copy yesterday and double it up." });
+  const r = copyY(k); if (!r) return bot({ text: 'Nothing was logged yesterday to copy.' });
+  bot({ text: `Copied **${r.n} item${r.n === 1 ? '' : 's'}** from yesterday (${fmt(r.kcal)} kcal).`, acts: [{ l: 'Undo', a: 'undoAdd', d: { k, ids: r.ids }, once: true }] }); }
 function confirmCard(m) { const c = m.card, k = c.day === todayKey() ? c.day : todayKey(), ids = []; S.sel = k;
   for (const it of c.items) ids.push(addEntry({ name: it.name, src: it.src || 'food', qty: qtyLbl(it), meal: c.meal, ...itM(it) }, true).id);
   c.status = 'done'; c.ids = ids; chatSave(); drawChat(false);
   const L = todayLeft(), b = bankOn() ? bank(k) : null, save = c.items.filter(it => it.custom || it.guess).filter(it => !S.foods.some(f => String(f.name).toLowerCase() === it.name.toLowerCase()));
-  bot({ text: `Dah masuk ${mealName(c.meal)}. ${L.kcal >= 0 ? `Baki hari ni **${fmt(L.kcal)} kcal**` : `Hari ni lebih **${fmt(-L.kcal)} kcal**${b && b.cover ? `, bank tanggung ${fmt(b.cover)}` : ''}`}${L.p > 0 ? `, protein lagi **${n0(L.p)} g**` : ', protein dah capai'}.`,
-    acts: [{ l: 'Undo', a: 'undoAdd', d: { k, ids }, once: true }, ...(save.length ? [{ l: 'Simpan ke My Foods', a: 'saveFoods', d: save.map(it => ({ name: it.name, serving: it.serving, ...it.base })), once: true }] : []), { l: 'Cadang lepas ni', a: 'say', d: 'cadang makan' }] }); }
+  bot({ text: `Logged to ${mealName(c.meal)}. ${L.kcal >= 0 ? `**${fmt(L.kcal)} kcal** left today` : `**${fmt(-L.kcal)} kcal** over today${b && b.cover ? `, bank covers ${fmt(b.cover)}` : ''}`}${L.p > 0 ? `, **${n0(L.p)} g** protein to go` : ', protein goal hit'}.`,
+    acts: [{ l: 'Undo', a: 'undoAdd', d: { k, ids }, once: true }, ...(save.length ? [{ l: 'Save to My Foods', a: 'saveFoods', d: save.map(it => ({ name: it.name, serving: it.serving, ...it.base })), once: true }] : []), { l: 'What next?', a: 'say', d: 'suggest' }] }); }
 function runAct(mi, ai) { const m = chat[mi], a = m && m.acts && m.acts[ai]; if (!a || a.done) return; if (a.once) { a.done = true; chatSave(); drawChat(false); } const d = a.d;
   switch (a.a) {
     case 'say': me(d); break;
     case 'go': go(d); break;
-    case 'undoAdd': { const dd = S.days[d.k]; if (dd) { dd.entries = dd.entries.filter(e => !d.ids.includes(e.id)); saveDay(d.k); render(); } bot({ text: 'Ok, dah buang.' }); break; }
-    case 'restore': { ensureDay(d.k).entries.push(d.e); saveDay(d.k); render(); bot({ text: `${d.e.name || 'Meal'} dah dipulangkan.` }); break; }
-    case 'undoW': { const dd = ensureDay(d.k); if (d.prev) dd.weight = d.prev; else delete dd.weight; saveDay(d.k); render(); bot({ text: d.prev ? `Berat balik ke ${d.prev} kg.` : 'Berat tadi dah dibuang.' }); break; }
-    case 'undoType': { const dd = ensureDay(d.k); dd.type = d.prev || null; saveDay(d.k); render(); bot({ text: 'Ok, jenis hari dah dipulangkan.' }); break; }
-    case 'undoWater': { const dd = ensureDay(d.k); if (d.prev) dd.water = d.prev; else delete dd.water; saveDay(d.k); render(); bot({ text: `Air balik ke ${d.prev} gelas.` }); break; }
+    case 'undoAdd': { const dd = S.days[d.k]; if (dd) { dd.entries = dd.entries.filter(e => !d.ids.includes(e.id)); saveDay(d.k); render(); } bot({ text: 'Ok, removed.' }); break; }
+    case 'restore': { ensureDay(d.k).entries.push(d.e); saveDay(d.k); render(); bot({ text: `${d.e.name || 'Meal'} is back.` }); break; }
+    case 'undoW': { const dd = ensureDay(d.k); if (d.prev) dd.weight = d.prev; else delete dd.weight; saveDay(d.k); render(); bot({ text: d.prev ? `Weight is back to ${d.prev} kg.` : 'Removed that weight.' }); break; }
+    case 'undoType': { const dd = ensureDay(d.k); dd.type = d.prev || null; saveDay(d.k); render(); bot({ text: 'Ok, day type changed back.' }); break; }
+    case 'undoWater': { const dd = ensureDay(d.k); if (d.prev) dd.water = d.prev; else delete dd.water; saveDay(d.k); render(); bot({ text: `Water is back to ${d.prev} glass${d.prev === 1 ? '' : 'es'}.` }); break; }
     case 'newFood': sheetFood({ name: d.name, basis: 'serving', serving: '', kcal: '', p: '', c: '', f: '' }); break;
     case 'keyIn': S.sel = todayKey(); sheetAdd('manual'); { const i = $('#a-name'); if (i) i.value = d.name || ''; } break;
-    case 'pick': bot(cardMsg([toItem(d)], null, 'Ok, betul ni?')); break;
-    case 'saveFoods': for (const f of d) saveAsFood(f); bot({ text: d.length === 1 ? `${d[0].name} dah disimpan ke My Foods.` : `${d.length} makanan dah disimpan ke My Foods.` }); break;
+    case 'pick': bot(cardMsg([toItem(d)], null, 'Ok, is this right?')); break;
+    case 'saveFoods': for (const f of d) saveAsFood(f); bot({ text: d.length === 1 ? `Saved ${d[0].name} to My Foods.` : `Saved ${d.length} foods to My Foods.` }); break;
     case 'snap': startSnap(); break;
     case 'setKey': go('set'); setTimeout(() => { const i = $('#g-key'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } }, 300); break;
     case 'streak': sheetStreak(); break;
@@ -971,9 +972,9 @@ function runAct(mi, ai) { const m = chat[mi], a = m && m.acts && m.acts[ai]; if 
 /* ---------- photo snap with the person's own Gemini key ---------- */
 const MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite'];
 const gKey = () => String(storeGet(GKEY) || '').trim();
-const SNAP_PROMPT = 'You estimate food nutrition for a calorie tracker used in Malaysia. Look at the photo. If it shows food or drinks, set kind to "meal" and list each item you can see with the portion in the photo, using the name people use in Malaysia (Malay names are fine, for example "Nasi lemak ayam goreng", "Teh tarik"). If it is a menu or menu board, set kind to "menu" and list up to 12 dishes from it, each with estimates for one normal serving. If it is a nutrition facts label, set kind to "label" and give the values for one serving as printed. If there is no food, set kind to "none" and items to an empty list. kcal is whole calories, p c f are grams of protein, carbs and fat. confidence is 0 to 1. note is one short sentence in casual Bahasa Melayu.';
+const SNAP_PROMPT = 'You estimate food nutrition for a calorie tracker used in Malaysia. Look at the photo. If it shows food or drinks, set kind to "meal" and list each item you can see with the portion in the photo, using the name people use in Malaysia (Malay names are fine, for example "Nasi lemak ayam goreng", "Teh tarik"). If it is a menu or menu board, set kind to "menu" and list up to 12 dishes from it, each with estimates for one normal serving. If it is a nutrition facts label, set kind to "label" and give the values for one serving as printed. If there is no food, set kind to "none" and items to an empty list. kcal is whole calories, p c f are grams of protein, carbs and fat. confidence is 0 to 1. note is one short, friendly sentence in English.';
 const SNAP_SCHEMA = { type: 'OBJECT', properties: { kind: { type: 'STRING', enum: ['meal', 'menu', 'label', 'none'] }, items: { type: 'ARRAY', items: { type: 'OBJECT', properties: { name: { type: 'STRING' }, serving: { type: 'STRING' }, kcal: { type: 'NUMBER' }, p: { type: 'NUMBER' }, c: { type: 'NUMBER' }, f: { type: 'NUMBER' }, confidence: { type: 'NUMBER' } }, required: ['name', 'serving', 'kcal', 'p', 'c', 'f'] } }, note: { type: 'STRING' } }, required: ['kind', 'items'] };
-function startSnap() { if (!gKey()) { bot({ text: 'Snap gambar guna Gemini, percuma dengan key kau sendiri. Letak key dalam Settings dulu. Sementara tu, taip je apa kau makan.', acts: [{ l: 'Letak key', a: 'setKey', p: true }] }); return; } $('#snapf').click(); }
+function startSnap() { if (!gKey()) { bot({ text: 'Photo snap uses Gemini, free with your own key. Add your key in Settings first. Until then, just type what you ate.', acts: [{ l: 'Add key', a: 'setKey', p: true }] }); return; } $('#snapf').click(); }
 async function shrink(file) { const url = URL.createObjectURL(file);
   try { const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
     const draw = mx => { const r = Math.min(1, mx / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * r)); c.height = Math.max(1, Math.round(im.naturalHeight * r)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c; };
@@ -990,31 +991,31 @@ async function askGemini(b64) { let last = { code: 404 };
     if (!txt) throw { code: 'empty' };
     try { return JSON.parse(txt); } catch (e) { throw { code: 'empty' }; } }
   throw last; }
-function snapErr(e) { const c = e && e.code, msg = String(e && e.msg || ''), tail = ' Sementara tu, taip je apa kau makan.';
-  if (c === 429) return { text: 'Had percuma Gemini dah habis buat masa ni (had seminit atau sehari). Cuba lagi nanti.' + tail };
-  if (c === 401 || c === 403 || /API_KEY|api key/i.test(msg)) return { text: 'Google tak terima key Gemini tu. Semak key dalam Settings.' + tail, acts: [{ l: 'Semak key', a: 'setKey', p: true }] };
-  if (c === 'net') return { text: 'Tak dapat sambung ke Gemini. Semak internet kau.' + tail };
-  if (c === 404) return { text: 'Model Gemini untuk snap tak jumpa. Mungkin Google dah tukar nama model.' + tail };
-  if (c >= 500) return { text: 'Gemini tengah sibuk. Cuba lagi sekejap.' + tail };
-  if (c === 400) return { text: 'Gemini tak dapat proses gambar tu. Cuba gambar lain yang lebih terang.' + tail };
-  return { text: 'Gemini tak bagi jawapan untuk gambar tu.' + tail }; }
+function snapErr(e) { const c = e && e.code, msg = String(e && e.msg || ''), tail = ' Until then, just type what you ate.';
+  if (c === 429) return { text: 'You have hit the Gemini free limit for now (per minute or per day). Try again later.' + tail };
+  if (c === 401 || c === 403 || /API_KEY|api key/i.test(msg)) return { text: "Google didn't accept that Gemini key. Check it in Settings." + tail, acts: [{ l: 'Check key', a: 'setKey', p: true }] };
+  if (c === 'net') return { text: "Couldn't reach Gemini. Check your internet connection." + tail };
+  if (c === 404) return { text: "Couldn't find the Gemini model for snaps. Google may have renamed it." + tail };
+  if (c >= 500) return { text: 'Gemini is busy right now. Try again in a moment.' + tail };
+  if (c === 400) return { text: "Gemini couldn't read that photo. Try a brighter one." + tail };
+  return { text: "Gemini didn't give an answer for that photo." + tail }; }
 const clampN = (v, hi) => Math.max(0, Math.min(hi, +v || 0));
 function snapResult(o) { const kind = o && ['meal', 'menu', 'label', 'none'].includes(o.kind) ? o.kind : 'none';
   const items = (o && Array.isArray(o.items) ? o.items : []).filter(x => x && x.name && isFinite(+x.kcal)).slice(0, 12).map(x => ({ name: String(x.name).slice(0, 80), serving: String(x.serving || '1 serving').slice(0, 60), kcal: n0(clampN(x.kcal, 5000)), p: n1(clampN(x.p, 400)), c: n1(clampN(x.c, 800)), f: n1(clampN(x.f, 400)), basis: 'serving', src: kind === 'label' ? 'label' : 'photo', conf: clampN(x.confidence, 1) }));
   const note = o && o.note ? String(o.note).slice(0, 200) : '';
-  if (kind === 'none' || !items.length) return push({ who: 'bot', text: 'Aku tak nampak makanan dalam gambar tu. Cuba ambil dekat sikit, atau taip je apa kau makan.' });
+  if (kind === 'none' || !items.length) return push({ who: 'bot', text: "I can't see any food in that photo. Try a closer shot, or just type what you ate." });
   if (kind === 'menu') { const L = todayLeft(), r = shopRank(['photo', 'Menu', []], L); void r;
     const ranked = items.map(x => { const fit = x.kcal <= Math.max(L.kcal, 0) + 30, pd = x.p * 4 / Math.max(x.kcal, 40); return { ...x, fit, s: (fit ? 2 : 0) + 3 * pd - (fit ? 0 : x.kcal / 2000) }; }).sort((a, b) => b.s - a.s);
-    return push({ who: 'bot', text: `Menu ni ada ${items.length} pilihan. Yang paling ngam dengan baki kau (${fmt(Math.max(0, L.kcal))} kcal${L.p > 0 ? `, protein lagi ${n0(L.p)} g` : ''}):\nNombor ni anggaran Gemini.`, acts: ranked.slice(0, 4).map(x => ({ l: `${x.name} · ${fmt(x.kcal)}${x.fit ? '' : ' (lebih)'}`, a: 'pick', d: fdOf(x) })) }); }
+    return push({ who: 'bot', text: `This menu has ${items.length} options. Best fits for what you have left (${fmt(Math.max(0, L.kcal))} kcal${L.p > 0 ? `, ${n0(L.p)} g protein to go` : ''}):\nNumbers are Gemini estimates.`, acts: ranked.slice(0, 4).map(x => ({ l: `${x.name} · ${fmt(x.kcal)}${x.fit ? '' : ' (over)'}`, a: 'pick', d: fdOf(x) })) }); }
   const its = items.map(x => { const it = toItem(x); it.guess = true; it.src = x.src; return it; }), low = items.filter(x => x.conf && x.conf < 0.5).map(x => x.name);
-  push({ who: 'bot', text: `${note || (kind === 'label' ? 'Ni nombor dari label tu:' : 'Ni anggaran aku dari gambar:')}${low.length ? `\nAku tak berapa pasti dengan ${low.join(', ')}. Semak dulu.` : ''}\nBetulkan kuantiti kalau perlu.`, card: { day: todayKey(), meal: mealOfTime(Date.now()), items: its, status: 'open' } }); }
-async function onSnapFile(f) { let img; try { img = await shrink(f); } catch (e) { bot({ text: 'Gambar tu tak dapat dibuka. Cuba gambar lain.' }); return; }
+  push({ who: 'bot', text: `${note || (kind === 'label' ? 'Here are the numbers from that label:' : 'Here is my estimate from the photo:')}${low.length ? `\nI'm not too sure about ${low.join(', ')}. Check before logging.` : ''}\nFix the amounts if needed.`, card: { day: todayKey(), meal: mealOfTime(Date.now()), items: its, status: 'open' } }); }
+async function onSnapFile(f) { let img; try { img = await shrink(f); } catch (e) { bot({ text: "Couldn't open that photo. Try another one." }); return; }
   push({ who: 'me', thumb: img.thumb, photo: true }); typing++; drawChat(); let out;
   try { out = await askGemini(img.b64); } catch (e) { typing = Math.max(0, typing - 1); push({ who: 'bot', ...snapErr(e) }); return; }
   typing = Math.max(0, typing - 1); snapResult(out); }
 
 /* ---------- chat: wiring ---------- */
-const CHIPS = [['Baki hari ni', 'baki hari ni'], ['Cadang makan', 'cadang makan'], ['Berat', '', 'berat '], ['Workout hari ni', 'workout hari ni'], ['+1 air', '+1 air'], ['Makan luar', 'makan luar'], ['Sama macam semalam', 'sama macam semalam'], ['Bank', 'bank'], ['Tolong', 'tolong']];
+const CHIPS = [['Left today', 'left today'], ['Suggest food', 'suggest'], ['Weight', '', 'weight '], ['Workout today', 'workout today'], ['+1 water', '+1 water'], ['Eating out', 'eat out'], ['Same as yesterday', 'same as yesterday'], ['Bank', 'bank'], ['Help', 'help']];
 $('#qchips').innerHTML = CHIPS.map(([l, s, pre], i) => `<button data-q="${i}">${esc(l)}</button>`).join('');
 $('#qchips').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; const [, s, pre] = CHIPS[+b.dataset.q]; if (pre) { const i = $('#c-in'); i.value = pre; i.focus(); } else me(s); };
 $('#c-form').onsubmit = e => { e.preventDefault(); const i = $('#c-in'), v = i.value.trim(); if (!v) return; i.value = ''; me(v); };
@@ -1029,7 +1030,7 @@ $('#msgs').onclick = e => {
   const o = e.target.closest('[data-op]'), cc = o && o.closest('[data-cc]'); if (!cc) return; const m = chat[+cc.dataset.cc]; if (!m || !m.card || m.card.status !== 'open') return;
   const c = m.card, j = +o.dataset.j, it = c.items[j], op = o.dataset.op;
   if (op === 'ok') { confirmCard(m); return; }
-  if (op === 'no') { c.status = 'cancel'; chatSave(); drawChat(false); bot({ text: pick(['Ok, tak masuk apa-apa.', 'Baik, aku batalkan.']) }); return; }
+  if (op === 'no') { c.status = 'cancel'; chatSave(); drawChat(false); bot({ text: pick(['Ok, nothing logged.', 'Got it, cancelled.']) }); return; }
   if (op === 'meal') c.meal = o.dataset.m;
   else if (!it) return;
   else if (op === 'inc' || op === 'dec') it.mult = Math.max(0.25, Math.round((it.mult + (op === 'inc' ? 0.5 : -0.5)) * 100) / 100);
@@ -1037,12 +1038,12 @@ $('#msgs').onclick = e => {
   else if (op === 'alts') it.showAlts = true;
   else if (op === 'alt') { const x = +o.dataset.x, alt = it.alts[x]; if (!alt) return; const n = toItem(alt, it.q || {}); n.alts = [it.fd, ...it.alts.filter((_, y) => y !== x)].filter(Boolean).slice(0, 3); n.showAlts = true; c.items[j] = n; }
   chatSave(); drawChat(false); };
-function gStatus() { const k = gKey(); $('#g-st').textContent = k ? `Key disimpan (hujung ${k.slice(-4)}). Snap gambar dah boleh guna.` : 'Belum ada key. Tanpa key, snap tak jalan tapi chat tetap boleh guna.'; $('#g-del').classList.toggle('hidden', !k); }
-$('#g-save').onclick = () => { const v = $('#g-key').value.trim(); if (!v) { toast('Tampal key dulu'); return; } if (!/^[A-Za-z0-9_\-.]{20,200}$/.test(v)) { toast('Key tu nampak tak lengkap'); return; } storeSet(GKEY, v); $('#g-key').value = ''; $('#g-key').blur(); gStatus(); toast('Key Gemini disimpan dalam phone ni'); };
-$('#g-del').onclick = () => { try { localStorage.removeItem(GKEY); } catch (e) { if (memStore) delete memStore[GKEY]; } gStatus(); toast('Key Gemini dibuang'); };
-$('#bk-on').onchange = e => { S.settings.bank = e.target.checked; saveSettings(); render(); toast(e.target.checked ? 'Bank kalori hidup' : 'Bank kalori tutup'); };
+function gStatus() { const k = gKey(); $('#g-st').textContent = k ? `Key saved (ends in ${k.slice(-4)}). Photo snap is ready.` : 'No key yet. Without a key, photo snap is off but the chat still works.'; $('#g-del').classList.toggle('hidden', !k); }
+$('#g-save').onclick = () => { const v = $('#g-key').value.trim(); if (!v) { toast('Paste your key first'); return; } if (!/^[A-Za-z0-9_\-.]{20,200}$/.test(v)) { toast('That key looks incomplete'); return; } storeSet(GKEY, v); $('#g-key').value = ''; $('#g-key').blur(); gStatus(); toast('Gemini key saved on this phone'); };
+$('#g-del').onclick = () => { try { localStorage.removeItem(GKEY); } catch (e) { if (memStore) delete memStore[GKEY]; } gStatus(); toast('Gemini key removed'); };
+$('#bk-on').onchange = e => { S.settings.bank = e.target.checked; saveSettings(); render(); toast(e.target.checked ? 'Calorie bank on' : 'Calorie bank off'); };
 $('#bk-day').onchange = e => { S.settings.bankDay = +e.target.value; saveSettings(); render(); };
-$('#wt-goal').onchange = e => { const v = Math.round(+e.target.value); if (!(v >= 1 && v <= 20)) { toast('Pilih 1 hingga 20 gelas'); e.target.value = wGoalW(); return; } S.settings.waterGoal = v; saveSettings(); render(); toast('Sasaran air disimpan'); };
+$('#wt-goal').onchange = e => { const v = Math.round(+e.target.value); if (!(v >= 1 && v <= 20)) { toast('Pick 1 to 20 glasses'); e.target.value = wGoalW(); return; } S.settings.waterGoal = v; saveSettings(); render(); toast('Water goal saved'); };
 $('#go-shop').onclick = () => sheetShop();
 $('#go-foods').innerHTML = ICON.star; $('#go-foods').onclick = () => go('foods');
 $('#c-set').innerHTML = ICON.gear; $('#c-cam').innerHTML = ICON.photo; $('#c-send').innerHTML = ICON.send;
@@ -1098,7 +1099,7 @@ setInterval(tick, 60000);
 
 /* ---------- boot ---------- */
 load(); chatLoad(); try { localStorage.removeItem('nutrio-look'); } catch (e) {} applyLook(); fillRates(0.5);
-if (!chat.length) push({ who: 'bot', text: 'Hai! Aku Nutrio. Taip apa kau makan, contoh **nasi lemak telur + teh o ais**, dan aku kira terus.\nBoleh juga taip **berat 74.6**, **workout hari ni** atau **minum air**. Tekan kamera untuk snap gambar makanan atau menu.', acts: [{ l: 'Apa lagi boleh buat?', a: 'say', d: 'tolong' }] });
+if (!chat.length) push({ who: 'bot', text: "Hi! I'm Nutrio. Type what you ate, like **nasi lemak telur + teh o ais**, and I'll count it right away.\nYou can also type **weight 74.6**, **workout today** or **1 glass of water**. Tap the camera to snap a meal or a menu.", acts: [{ l: 'What else can you do?', a: 'say', d: 'help' }] });
 go('chat');
 const empty = !S.foods.length && !Object.values(S.days).some(d => d.entries.length || d.weight);
 if (empty && !S.settings.welcomed) setTimeout(welcome, 450);
